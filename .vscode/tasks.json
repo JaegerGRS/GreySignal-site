@@ -1,0 +1,31 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Test VPS pairing flow",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server/test/pairing.mjs"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Build Grey Signal",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"Build.cmd"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

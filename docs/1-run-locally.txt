@@ -1,0 +1,39 @@
+GREY SIGNAL WINDOWS APP
+======================
+
+The website and admin run on your Ubuntu VPS. This Windows app connects your gaming PC to it and sends the readings
+shown on the website's Rig page.
+
+INSTALL
+  1. Double-click Grey Signal Setup.msi. It installs the small companion for your Windows user; it does not install a
+     web server or copy the website onto Windows.
+  2. Open Grey Signal from the Desktop or Start menu.
+
+CONNECT TO YOUR VPS
+  1. Open your site's HTTPS address and sign in at /admin.
+  2. In Settings, create a one-time pairing key.
+  3. In Grey Signal, enter the same HTTPS site address, paste the key, and select Save and start.
+     The key contains the site address too; pasting it can fill in the address automatically. Use "Get key from site"
+     to open the admin page from Grey Signal.
+  The key expires after 10 minutes and works once. It creates a unique credential for this PC; revoke it anytime from
+  site admin > Settings > Paired PCs. Leave the key blank only when reusing the existing saved connection.
+
+WHAT WINDOWS DOES
+  - Sends selected PC hardware and live usage readings to the VPS over outbound HTTPS.
+  - Does not host the website or open an inbound network port. No Tailscale, router change, DMZ or Node.js is needed.
+  - Shows connection status and lets you pause/resume sharing, open the site/admin, or start with Windows.
+  - Runs in the system tray when hidden. Right-click its icon for app controls or Quit.
+  - Stores the VPS URL and this PC's credential in %APPDATA%\GreySignal\rig-config.json.
+
+WHAT IT SHARES
+  Hardware names/sizes, load, temperatures, network speed and drive totals.
+  Never: PC name, Windows username, serial numbers, IP/MAC addresses, file names or running programs.
+  Live readings update every 2 seconds while someone watches the Rig page and every 10 seconds otherwise; full specs
+  are refreshed every 5 minutes.
+
+IF A PC IS LOST OR REPLACED
+  VPS Admin > Settings > Paired PCs > Revoke. Then create a fresh key for the replacement PC.
+
+THE WEBSITE
+  Install and operate the website only on the Linux VPS. Follow docs\5-self-host-on-a-server.txt. Windows cannot keep
+  the site online if the VPS is stopped.

@@ -1,0 +1,27 @@
+{
+    "name":  "Grey Signal",
+    "short_name":  "Grey Signal",
+    "description":  "Tactical shooters, FPS games and operations gone sideways.",
+    "start_url":  "/",
+    "scope":  "/",
+    "display":  "browser",
+    "background_color":  "#101113",
+    "theme_color":  "#101113",
+    "icons":  [
+                  {
+                      "src":  "/apple-touch-icon.png",
+                      "sizes":  "180x180",
+                      "type":  "image/png"
+                  },
+                  {
+                      "src":  "/favicon-32.png",
+                      "sizes":  "32x32",
+                      "type":  "image/png"
+                  },
+                  {
+                      "src":  "/favicon.svg",
+                      "sizes":  "any",
+                      "type":  "image/svg+xml"
+                  }
+              ]
+}

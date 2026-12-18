@@ -1,0 +1,17 @@
+# Headers for static files served directly by Cloudflare (pages and the API go through the Worker, which adds the same ones).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'
+
+/assets/*
+  Cache-Control: public, max-age=86400
+
+/assets/*.css
+  Cache-Control: public, max-age=300
+
+/assets/*.js
+  Cache-Control: public, max-age=300

@@ -1,0 +1,23 @@
+{
+  "name": "grey-signal-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted Grey Signal site, admin inbox, mail server and PC telemetry API",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/smoke.mjs && node test/hardening.mjs && node test/home.mjs && node test/shares.mjs && node test/pairing.mjs"
+  },
+  "dependencies": {
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.9.16",
+    "smtp-server": "^3.13.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

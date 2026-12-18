@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Product Id="{D38ACEED-13EA-42AE-A68B-9FE35CCAEC08}" Codepage="1252" Language="1033" Manufacturer="Grey Signal" Name="Grey Signal" UpgradeCode="{6F1E7B54-3C2A-4D8E-9B71-5A0C4E2D8F13}" Version="1.34.250">
+        <Package Comments="This installer database contains the logic and data required to install Grey Signal." Compressed="yes" Description="Grey Signal PC pairing and rig companion" InstallPrivileges="limited" InstallerVersion="500" Languages="1033" Manufacturer="Grey Signal" Platform="x64" />
+        <CustomAction Id="LaunchApplication" FileKey="AppExe" ExeCommand="" Return="asyncNoWait" />
+        <CustomAction Id="CloseApp" Directory="TARGETDIR" ExeCommand="[SystemFolder]taskkill.exe /F /T /IM &quot;Grey Signal.exe&quot;" Return="ignore" />
+        <Directory Id="TARGETDIR" Name="SourceDir">
+            <Directory Id="DesktopFolder">
+                <Component Id="DesktopShortcut" Guid="{E5F60718-4D5E-4F60-B1C2-3D4E5F607182}" Win64="yes">
+                    <RegistryValue Id="reg50AEDE99A3DC6652895CA4B5F95916FF" Root="HKCU" Key="Software\Grey Signal" Name="Desktop" Value="1" Type="integer" KeyPath="yes" />
+                    <Shortcut Id="DesktopLink" Directory="DesktopFolder" Name="Grey Signal" ShortName="mlbl_4se" Target="[#AppExe]" Icon="AppIcon" WorkingDirectory="INSTALLFOLDER" />
+                </Component>
+            </Directory>
+            <Directory Id="LocalAppDataFolder">
+                <Directory Id="ProgramsDir" Name="Programs">
+                    <Directory Id="INSTALLFOLDER" Name="Grey Signal" ShortName="cuzt2wf9">
+                        <Component Id="AppComponent" Guid="{B2C3D4E5-1A2B-4C3D-8E9F-0A1B2C3D4E5F}" Win64="yes">
+                            <File Id="AppExe" Name="Grey Signal.exe" ShortName="yqn13os0.exe" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\AppExe" />
+                            <File Id="AppIco" Name="logo.ico" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\AppIco" />
+                            <RegistryValue Id="regE5BC729A2599D59565F8D295EBB175AA" Root="HKCU" Key="Software\Grey Signal" Name="Installed" Value="1" Type="integer" KeyPath="yes" />
+                            <RegistryValue Id="regFB08EDAD9C8F8933300DAB6C028AC555" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="GreySignal" Value="" Type="string" />
+                            <RemoveRegistryValue Id="regFB08EDAD9C8F8933300DAB6C028AC555" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="GreySignal" Root="HKCU" />
+                        </Component>
+                        <Directory Id="DOCSDIR" Name="docs">
+                            <Component Id="cmp16863F389EBC436279191039609AD01E" Guid="{E0BB4B8D-EE1D-461E-9C0C-76EDC319E34D}" Win64="yes">
+                                <File Id="fil31E8E2C8B4009C802BF709E8137CE2B5" Name="0-START-HERE.txt" KeyPath="yes" ShortName="n9r1iqyb.txt" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\fil31E8E2C8B4009C802BF709E8137CE2B5" />
+                            </Component>
+                            <Component Id="cmp91E1D2E05BB4811DE015A2EA04864ABF" Guid="{5CFA549F-FF79-446F-A704-0393D8D536C8}" Win64="yes">
+                                <File Id="fil91AEC5257A13C350A3C5FD79E8327311" Name="1-run-locally.txt" KeyPath="yes" ShortName="fmowwf17.txt" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\fil91AEC5257A13C350A3C5FD79E8327311" />
+                            </Component>
+                            <Component Id="cmp7DE212E9206810CC6C8F3B6168898CEB" Guid="{45F690DA-B2BF-45F2-AC36-A58D8CA41616}" Win64="yes">
+                                <File Id="fil35831EDB23330302014E65C66538A283" Name="2-deploy-to-cloudflare.txt" KeyPath="yes" ShortName="mhkxumxz.txt" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\fil35831EDB23330302014E65C66538A283" />
+                            </Component>
+                            <Component Id="cmpD095A672F69637909DAE475F0D4647D5" Guid="{59CFF1E5-171A-45F9-9AB3-C61F46D225E8}" Win64="yes">
+                                <File Id="filB9AEBA80B1C94E0C84EF7CD198336C36" Name="4-security.txt" KeyPath="yes" ShortName="p7yy2hkn.txt" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\filB9AEBA80B1C94E0C84EF7CD198336C36" />
+                            </Component>
+                            <Component Id="cmp4DA63D129B98698554C9318C75094C61" Guid="{BBE9B57F-18F4-48A1-BA85-79C193BC83A3}" Win64="yes">
+                                <File Id="fil460784653EDF12FB461B7E4483BAE633" Name="5-self-host-on-a-server.txt" KeyPath="yes" ShortName="gq1zz6uo.txt" DiskId="1" Source="C:\Users\User\AppData\Local\Temp\gs-msi-content\File\fil460784653EDF12FB461B7E4483BAE633" />
+                            </Component>
+                        </Directory>
+                    </Directory>
+                </Directory>
+            </Directory>
+            <Directory Id="ProgramMenuFolder">
+                <Directory Id="StartMenuDir" Name="Grey Signal" ShortName="out1zhm3">
+                    <Component Id="StartShortcut" Guid="{D4E5F607-3C4D-4E5F-A0B1-2C3D4E5F6071}" Win64="yes">
+                        <RegistryValue Id="regBFF96A5415E3D6FE93D0B538449B9BFC" Root="HKCU" Key="Software\Grey Signal" Name="StartMenu" Value="1" Type="integer" KeyPath="yes" />
+                        <RemoveFolder Id="RemoveStartDir" Directory="StartMenuDir" On="uninstall" />
+                        <Shortcut Id="StartMenuLink" Directory="StartMenuDir" Name="Grey Signal" ShortName="o7b9dwrf" Target="[#AppExe]" Description="Open Grey Signal" Icon="AppIcon" WorkingDirectory="INSTALLFOLDER" />
+                        <Shortcut Id="GuidesLink" Directory="StartMenuDir" Name="Grey Signal guides" ShortName="urspvcyx" Target="[DOCSDIR]" Description="Step-by-step guides" />
+                    </Component>
+                </Directory>
+            </Directory>
+        </Directory>
+        <Feature Id="Main" Level="1" Title="Grey Signal">
+            <ComponentRef Id="AppComponent" />
+            <ComponentRef Id="StartShortcut" />
+            <ComponentRef Id="DesktopShortcut" />
+            <ComponentRef Id="cmp16863F389EBC436279191039609AD01E" />
+            <ComponentRef Id="cmp91E1D2E05BB4811DE015A2EA04864ABF" />
+            <ComponentRef Id="cmp7DE212E9206810CC6C8F3B6168898CEB" />
+            <ComponentRef Id="cmpD095A672F69637909DAE475F0D4647D5" />
+            <ComponentRef Id="cmp4DA63D129B98698554C9318C75094C61" />
+        </Feature>
+        <Icon Id="AppIcon" SourceFile="C:\Users\User\AppData\Local\Temp\gs-msi-content\Icon\AppIcon" />
+        <MajorUpgrade DowngradeErrorMessage="A newer version of Grey Signal is already installed." Schedule="afterInstallFinalize" />
+        <Media Id="1" Cabinet="cab1.cab" EmbedCab="yes" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+        <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open Grey Signal now" />
+        <Property Id="WIX_DOWNGRADE_DETECTED" Secure="yes" />
+        <Property Id="WIX_UPGRADE_DETECTED" Secure="yes" />
+        <UIRef Id="WixUI_Minimal" />
+        <InstallExecuteSequence>
+            <Custom Action="CloseApp" Before="InstallValidate" />
+        </InstallExecuteSequence>
+    </Product>
+</Wix>

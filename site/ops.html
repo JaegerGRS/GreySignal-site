@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ops — Grey Signal</title>
+  <meta name="description" content="Plan generator, stream schedule and house rules.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://greysignal.uk/ops.html">
+  
+  <meta name="theme-color" content="#101113">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Grey Signal">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Ops — Grey Signal">
+  <meta property="og:description" content="Plan generator, stream schedule and house rules.">
+  <meta property="og:url" content="https://greysignal.uk/ops.html">
+  <meta property="og:image" content="https://greysignal.uk/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Grey Signal: tactical shooters and FPS games, good comms and bad decisions">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ops — Grey Signal">
+  <meta name="twitter:description" content="Plan generator, stream schedule and house rules.">
+  <meta name="twitter:image" content="https://greysignal.uk/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Grey Signal: tactical shooters and FPS games, good comms and bad decisions">
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+  
+</head>
+<body data-page="ops">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="topline">
+    <div class="wrap topline-inner">
+      <div class="topline-left"><span class="live-dot" aria-hidden="true"></span><span>Signal found · Channel open</span></div>
+      <div class="topline-right">Tactical shooters / FPS / questionable decisions</div>
+    </div>
+  </div>
+  <header>
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Grey Signal home">
+        <img class="brand-mark" src="assets/logo.png" alt="" width="43" height="43">
+        <span class="brand-name">Grey<span>Signal</span></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="videos.html" data-nav="videos">Transmissions</a>
+        <a href="ops.html" data-nav="ops">Ops</a>
+        <a href="rig.html" data-nav="rig">Rig</a>
+        <a href="about.html" data-nav="about">About Grey</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+        <a class="button" href="https://www.youtube.com/@Grey_Signal?sub_confirmation=1" target="_blank" rel="noopener">Subscribe <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page-hero"><div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / Ops</div>
+      <div class="eyebrow">Ops</div>
+      <h1>The <span class='accent' style='display:inline'>ops room.</span></h1>
+      <p>Tools for the tactically unprepared: a plan generator, the broadcast schedule and a loadout of house rules.</p>
+    </div></section>
+    <section class="section"><div class="wrap split">
+      <div class="panel reveal">
+        <div class="eyebrow">Plan generator</div>
+        <h2>Need a plan? Here's a bad one.</h2>
+        <div class="plan-out" id="planOut" aria-live="polite"><b>Awaiting orders</b><p>Press the button to receive a questionable plan.</p></div>
+        <button class="button" id="planBtn" type="button">Generate plan <span class="arrow" aria-hidden="true">↻</span></button>
+      </div>
+      <div class="panel reveal">
+        <div class="eyebrow">Op schedule</div>
+        <h2>When to tune in.</h2>
+        <ul class="sched" id="sched">
+          <li data-day="2"><span class="day">TUE</span><span>Squad ops · Tactical shooters</span><span class="tag">Live</span></li>
+          <li data-day="4"><span class="day">THU</span><span>Ranked, reckless and loud</span><span class="tag">Live</span></li>
+          <li data-day="6"><span class="day">SAT</span><span>Full-send weekend session</span><span class="tag">Live</span></li>
+          <li data-day="0"><span class="day">SUN</span><span>Edit drop · New video</span><span class="tag">Upload</span></li>
+        </ul>
+        <p class="note-small">Schedule is a guide. Plans change. See: everything else.</p>
+      </div>
+    </div></section>
+    <section class="section"><div class="wrap">
+      <div class="section-heading reveal">
+          <div><div class="eyebrow">Standing orders</div><h2>House <em>rules.</em></h2></div>
+          
+        </div>
+      <div class="loadout">
+        <article class="card reveal" data-index="01"><div class="card-top"><span>Rule 01</span></div><div><h3>Comms first.</h3><p>Call it out. Even if the call is wrong.</p></div></article>
+        <article class="card reveal" data-index="02"><div class="card-top"><span>Rule 02</span></div><div><h3>Be kind.</h3><p>Chaos is fun. Toxicity isn't.</p></div></article>
+        <article class="card reveal" data-index="03"><div class="card-top"><span>Rule 03</span></div><div><h3>Plan loosely.</h3><p>Adapt or get flanked.</p></div></article>
+        <article class="card reveal" data-index="04"><div class="card-top"><span>Rule 04</span></div><div><h3>Clip it.</h3><p>If it's funny, it's going in the edit.</p></div></article>
+      </div>
+    </div></section>
+    <section class="section"><div class="wrap">
+      <div class="channel-band reveal">
+        <div>
+          <div class="eyebrow">Transmission received</div>
+          <h2>Come for the game. <em>Stay for the chaos.</em></h2>
+          <p>I'm Grey. If tactical shooters, FPS games and operations gone sideways sound like your kind of thing, the channel's waiting for you.</p>
+        </div>
+        <div class="band-action">
+          <img src="assets/subscribe.png" alt="Grey Signal subscribe badge" width="96" height="96" loading="lazy" decoding="async">
+          <a class="button" href="https://www.youtube.com/@Grey_Signal?sub_confirmation=1" target="_blank" rel="noopener">Join the fireteam <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div></section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-note"><b>GREY SIGNAL</b> / Tactical gaming. Un-tactical outcomes.</div>
+      <div class="footer-links">
+        <a href="https://www.youtube.com/@Grey_Signal/videos" target="_blank" rel="noopener">Videos ↗</a>
+        <a href="https://www.youtube.com/@Grey_Signal/shorts" target="_blank" rel="noopener">Shorts ↗</a>
+        <a href="https://www.twitch.tv/grey_signal" target="_blank" rel="noopener">Twitch ↗</a>
+        <a href="about.html">About</a>
+        <a href="https://jaethetech.com" target="_blank" rel="noopener">JaeTheTech (main channel)</a>
+        <a href="https://jaegergrs.com" target="_blank" rel="noopener">Made by Jaeger Stratton, professional site</a>
+      </div>
+      <div class="copyright">© <span id="year">2026</span> Grey Signal</div>
+    </div>
+    <p class="mature-note">Content note: Grey Signal may feature fictional violence, warfare, blood, strong language and intense themes. Viewer discretion is advised.</p>
+  </footer>
+  <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+  <script src="assets/main.js"></script>
+</body>
+</html>

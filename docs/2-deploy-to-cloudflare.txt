@@ -1,0 +1,72 @@
+GREY SIGNAL ON CLOUDFLARE: DEPLOY GUIDE (docs\2-deploy-to-cloudflare.txt)
+========================================
+
+Everything (website, contact form, admin inbox, email, stats and the live PC feed) runs on Cloudflare: no server of
+your own to look after. The same code is tested locally first, so you can see it working before you deploy.
+
+WHAT YOU GET
+  Website            served from Cloudflare's edge (free, unlimited bandwidth)
+  /admin             inbox, reply, compose, stats, dashboard (password protected)
+  Contact form       stored in your inbox + a copy emailed to your Gmail
+  Email              hello@, contact@, business@ ... (any @greysignal.uk address) land in the inbox; replies are sent from the site
+  Stats              visitors, outbound link clicks, monthly history (no cookies, no IP addresses stored)
+  Live rig           the PC app streams your specs/telemetry to the Rig page in real time
+
+TRY IT LOCALLY FIRST (no Cloudflare account needed)
+  cd cloudflare
+  npm install
+  npm test                      runs the full automated test (67 checks) against a local copy
+  npm run dev                   local site at http://localhost:8787 (admin password: set in .dev.vars, see below)
+
+  Create cloudflare\.dev.vars with:
+      ADMIN_PASSWORD=choose-a-long-password
+      RIG_TOKEN=any-random-text-24-or-more-characters
+      FORWARD_TO=you@gmail.com
+  Then apply the database schema locally once:  npm run db:local
+
+DEPLOY (about 10 minutes)
+  1. The domain must be on Cloudflare (DNS managed there). Free plan is fine to start.
+  2. cd cloudflare
+     powershell -ExecutionPolicy Bypass -File setup.ps1 -AttachDomain
+     It signs in, creates the D1 database, applies the schema, deploys the Worker + site, attaches greysignal.uk
+     and www, and asks for your admin password and Gmail (it generates the PC app token for you).
+  3. Cloudflare dashboard > Email:
+       Email Routing   enable for greysignal.uk (Cloudflare adds the MX/SPF records), verify your Gmail as a
+                       destination, add a CATCH-ALL rule: action "Send to a Worker" -> grey-signal.
+       Email Sending   onboard greysignal.uk (adds the DKIM record) so replies can be sent from the site.
+  4. Visit https://greysignal.uk/admin > Settings. Everything it checks should be green. Use "Send test email".
+  5. The Windows companion in this project pairs to the Ubuntu VPS using a GSP1 key. Cloudflare Workers hosting is
+     a separate alternative; this lightweight companion does not pair to the Worker directly.
+     (The PC app works through Cloudflare as it is; no WAF changes needed because the site is the origin.)
+
+COSTS / LIMITS (check Cloudflare's pricing page for current numbers)
+  Free plan: site, D1, Durable Objects (SQLite), Email Routing (receiving) and sending to YOUR verified Gmail are free.
+  Workers Paid ($5/month): needed for Email Sending to ANY recipient (replying to visitors) while it is in beta.
+  The PC app sends one sample every 10 s when nobody is watching and every 2 s while someone is, which keeps the
+  live feed cheap.
+  Without Workers Paid you can still: receive everything, get copies in Gmail, and answer from Gmail.
+
+MOVING DATA FROM THE OLD SERVER (optional)
+  On this PC, in the server folder (your data is in %APPDATA%\GreySignal\data):
+      node tools/export-to-d1.mjs "%APPDATA%\GreySignal\data" d1-import.sql
+  Then, right after the first deploy (while the D1 database is still empty):
+      cd ../cloudflare
+      npx wrangler d1 execute grey-signal --remote --file=../server/d1-import.sql
+  This copies your inbox, replies, stats history and published specs. (Stats can also be re-imported from the saved
+  data/logs/*.jsonl files with Admin > Stats > Import.)
+
+BACKUPS AND SAFETY
+  D1 keeps 30 days of point-in-time restore ("Time Travel"):  npx wrangler d1 time-travel info grey-signal
+  Admin > Stats > "Download log" / CSV exports your numbers whenever you like.
+  Secrets (admin password, PC token, Gmail) are stored as Cloudflare secrets, never in the code.
+  Rotate a secret any time:  npx wrangler secret put RIG_TOKEN   (then paste the new connection code into the Grey Signal app).
+
+UPDATING THE SITE
+  1. Edit site/build.ps1 (and the assets), then run:  powershell -File site\build.ps1 -Origin https://greysignal.uk
+  2. cd cloudflare, then:  npm run deploy
+
+LOCKED DOWN BY DEFAULT
+  workers.dev and preview URLs are switched off in wrangler.jsonc, so greysignal.uk is the only way in.
+  Admin sessions are tied to your browser, cross-site posts are refused, and 6 wrong passwords per address (40 overall
+  per hour) locks the login. See docs\4-security.txt. Optional extra: in Cloudflare Zero Trust > Access, put
+  greysignal.uk/admin* behind a login with your Gmail, so nobody even sees the password box.

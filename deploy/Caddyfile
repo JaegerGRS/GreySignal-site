@@ -1,0 +1,18 @@
+# Direct VPS setup. DOMAIN is your domain, for example greysignal.uk, or an IP-based hostname such as YOUR_VPS_IPV4.sslip.io.
+{$DOMAIN} {
+	# the live rig stream must not be compressed or buffered
+	handle /api/rig/stream {
+		reverse_proxy app:8080 {
+			flush_interval -1
+		}
+	}
+	handle {
+		encode zstd gzip
+		reverse_proxy app:8080
+	}
+}
+
+# The mail server reuses this certificate for encrypted email delivery.
+{$MAIL_HOST} {
+	respond "Grey Signal mail server" 200
+}

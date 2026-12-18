@@ -1,0 +1,13 @@
+dist/
+installer/tools/
+installer/obj/
+server/build/
+server/node_modules/
+cloudflare/node_modules/
+cloudflare/.wrangler/
+app/build/
+data/
+*.msi
+
+cloudflare/.dev.vars
+Grey Signal VPS.zip

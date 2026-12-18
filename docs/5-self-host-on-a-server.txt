@@ -1,0 +1,111 @@
+GREY SIGNAL ON AN UBUNTU VPS (NO PURCHASED DOMAIN OR TAILSCALE)
+==============================================================
+
+The VPS hosts the website, admin inbox and stats 24/7. Your home PC makes an outbound HTTPS connection to publish
+live rig readings. You do not need to buy a domain, use Cloudflare, or expose your home PC, Sky router or Tailscale.
+
+REQUIREMENTS
+  - An Ubuntu VPS with a stable public IPv4 address. These steps work with Hostinger or another provider.
+  - TCP ports 80 and 443 open to the VPS so Caddy can issue and renew the HTTPS certificate.
+  - A hostname that points at the VPS: your own domain (for example greysignal.uk, with a DNS A record set to the VPS
+    IPv4), or a free IP-based hostname (YOUR_VPS_IPV4.sslip.io) if you do not own a domain. A free service only resolves
+    the hostname to the IPv4; it does not host your website, and its availability depends on that service.
+  - Secure admin sessions and PC pairing require HTTPS. Do not expose the site over plain HTTP.
+  - An IP-based hostname does NOT hide or shield the VPS IP and does not provide DDoS protection. Any public IP can be
+    targeted. Confirm your VPS provider's network-level DDoS protection before sharing the site publicly.
+
+1. CREATE YOUR VPS HOSTNAME (NO DOMAIN PURCHASE)
+  Find the VPS public IPv4 in your provider panel. Point your hostname at it (a DNS A record for greysignal.uk), then use:
+       greysignal.uk
+  Use your own hostname everywhere below. Open ports 80 and 443 in the provider firewall.
+  Caddy will obtain a trusted certificate for the hostname and keep it renewed. The free DNS hostname is not a custom
+  domain you own and is not a proxy; it only points browsers and the Windows app directly to your VPS IP.
+
+2. CONNECT AND INSTALL DOCKER
+  In your VPS provider panel, copy the IPv4 address and use its browser terminal or SSH access.
+  Docker's official Ubuntu repository supports Ubuntu 26.04 (Resolute). As root or with sudo, run:
+       apt update
+       apt install -y ca-certificates curl unzip
+       install -m 0755 -d /etc/apt/keyrings
+       curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+       chmod a+r /etc/apt/keyrings/docker.asc
+       . /etc/os-release
+       echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${UBUNTU_CODENAME:-$VERSION_CODENAME} stable" > /etc/apt/sources.list.d/docker.list
+       apt update
+       apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+       docker compose version
+
+3. PACKAGE AND COPY THE PROJECT TO THE VPS
+  From Windows PowerShell at the Grey Signal project root, create a clean deploy zip. The default origin is https://greysignal.uk; pass -Origin only for another public HTTPS URL:
+       powershell -NoProfile -ExecutionPolicy Bypass -File ".\Build VPS Package.ps1" -Origin "https://greysignal.uk"
+  Upload it over SSH/SFTP. Replace root/IP with the SSH user and address shown in your provider panel. Keep your SSH
+  key/password private:
+       scp ".\Grey Signal VPS.zip" root@<VPS_PUBLIC_IPV4>:/tmp/
+  Then, in the VPS terminal:
+       mkdir -p /opt/grey-signal
+       unzip -o "/tmp/Grey Signal VPS.zip" -d /opt/grey-signal
+       cd /opt/grey-signal/deploy
+       cp .env.example .env
+       nano .env
+  Check that these values match your hostname (the defaults are for greysignal.uk):
+       DOMAIN=greysignal.uk
+       MAIL_HOST=mail.greysignal.uk
+       SITE_URL=https://greysignal.uk
+  Set ADMIN_PASSWORD to a unique password of at least 12 characters. Leave FORWARD_TO, CLOUDFLARE and RIG_TOKEN unset
+  for this direct VPS setup. Never share the .env file.
+
+4. START IT
+       docker compose up -d --build
+       docker compose ps
+       docker compose logs -f caddy app
+  deploy/Caddyfile serves DOMAIN, obtains and renews a trusted HTTPS certificate, and proxies to the app. Caddy needs
+  ports 80 and 443 open and the hostname resolving to this VPS. Visit:
+       https://greysignal.uk/admin
+  The appdata volume stores the admin inbox and stats.
+
+5. LOCK DOWN THE VPS
+  In your provider firewall, allow inbound TCP 80 and 443 from the internet. Restrict SSH (usually TCP 22) to your
+  current IP where possible. Do not expose app port 8080, SMTP port 2525 or mail port 25.
+  A firewall and login rate limits reduce some abuse but cannot stop a volumetric DDoS that saturates the provider's
+  network. Ask the provider whether this VPS plan's public IPv4 has upstream DDoS mitigation and what happens during an
+  attack. If it does not, do not treat direct-IP hosting as DDoS-protected.
+  Optional UFW helper (run from the project root; pass your home public IP to protect SSH):
+       sudo bash deploy/firewall-direct-vps.sh YOUR_HOME_PUBLIC_IP
+  Do not add --mail unless you later configure mail on a domain you control. Check access before closing your current
+  SSH session. Keep the provider's recovery console available.
+
+6. PAIR YOUR HOME PC SECURELY (ONE-TIME KEY)
+  Open https://greysignal.uk/admin, then Settings.
+  1. Press "Create one-time pairing key". It appears once, expires after 10 minutes, and can only be used once.
+  2. Open Grey Signal on your home PC, paste the GSP1 pairing key, and press Connect.
+  3. The app exchanges the key over HTTPS for a unique random token for that PC, verifies it, and saves the token locally.
+     The pairing secret is not saved by the server; only a hash is stored. The permanent device token is also stored only
+     as a hash on the VPS.
+  4. Settings lists paired PCs. Press Revoke if a PC is lost, replaced, or no longer trusted. Revocation immediately
+     prevents that token from publishing.
+  Never paste the pairing key into a public chat, issue, screenshot or support request. If it expires or is used, make
+  another one. Pairing keys work only when SITE_URL is HTTPS.
+
+NETWORK PATH
+  Home PC --outbound HTTPS (443)--> free hostname --> VPS Caddy --> Grey Signal app
+  The PC does not need a public IP, router port forwarding, DMZ, Tailscale, or an inbound firewall exception.
+
+OPTIONAL: USE CLOUDFLARE PROXY (REQUIRES A DOMAIN YOU CONTROL)
+  If you later use your own domain on Cloudflare and want its proxy/WAF, set the website records orange-cloud, use
+  CADDYFILE=Caddyfile.cloudflare and CLOUDFLARE=1 in deploy/.env, then set Cloudflare SSL/TLS to Full (strict).
+  That Caddyfile accepts website traffic only from Cloudflare IP ranges. Check the Cloudflare IP ranges periodically.
+  A proxied domain can shield the origin IP from normal website visitors, but the origin can still be attacked if its
+  IP is discovered. A stable Cloudflare proxy/tunnel address requires a domain you control; sslip.io is not a shield.
+
+EMAIL
+  The admin inbox stores website contact-form messages without a domain or external mail provider. Sending notifications
+  or receiving mail at custom addresses requires a domain you control and a configured mail provider. Direct inbound
+  mail additionally needs an MX record, TCP 25, and working reverse DNS/PTR; many VPS providers block port 25. The
+  Compose file does not publish port 25 by default. To enable direct inbound mail later, add "25:2525" under the app
+  service's ports in docker-compose.yml and configure your domain's MX/PTR records before opening TCP 25 in the firewall.
+
+BACKUP, UPDATE, STOP
+  Back up the Docker volume "appdata" (SQLite database, mail keys if configured, and monthly stats logs). Store backups
+  somewhere else.
+  Update: copy the new project source, then docker compose up -d --build.
+  Stop: docker compose down. Do not run `docker compose down -v` unless you intend to delete app data.

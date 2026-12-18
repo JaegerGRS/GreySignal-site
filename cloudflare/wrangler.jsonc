@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "grey-signal",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Only greysignal.uk is reachable: no *.workers.dev address and no preview URLs to attack
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // The website itself (../site). Only pages and the API run through the Worker (to count views and add headers);
+  // images, CSS, JS and fonts are served straight from Cloudflare's edge, which is free and unlimited.
+  "assets": {
+    "directory": "../site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/*.html", "/robots.txt", "/sitemap.xml", "/api/*", "/admin", "/admin/*"],
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  },
+
+  // Messages, stats and sessions. Run: npx wrangler d1 create grey-signal, then paste the database_id here.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "grey-signal", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+
+  // Real-time PC stats relay (server-sent events)
+  "durable_objects": { "bindings": [{ "name": "RIG_HUB", "class_name": "RigHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RigHub"] }],
+
+  // Cloudflare Email Service: sending (verified destinations are free; any recipient needs Workers Paid)
+  "send_email": [{ "name": "EMAIL" }],
+
+  // Retries failed emails and tidies old data every 5 minutes
+  "triggers": { "crons": ["*/5 * * * *"] },
+
+  "vars": {
+    "DOMAIN": "greysignal.uk",
+    "SITE_URL": "https://greysignal.uk",
+    "FROM_ADDRESS": "hello@greysignal.uk",
+    "ALIASES": "contact@greysignal.uk,business@greysignal.uk",
+    "STATS_TZ": "Europe/London"
+  },
+
+  "observability": { "enabled": true }
+
+  // Secrets (set with: npx wrangler secret put NAME):
+  //   ADMIN_PASSWORD  admin login (12+ characters)
+  //   RIG_TOKEN       secret for the PC app (24+ characters)
+  //   FORWARD_TO      your Gmail: copies of mail are forwarded here (must be a verified Email Routing destination)
+}

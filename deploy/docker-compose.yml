@@ -1,0 +1,34 @@
+services:
+  app:
+    build: ../server
+    restart: unless-stopped
+    env_file: .env
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]                # runs as root only so it can read Caddy's certificate key; nothing else
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - appdata:/data              # database, saved stats logs, DKIM keys: back this up
+      - ../site:/site:ro           # the website files
+      - caddy_data:/caddy-data:ro  # lets the mail server reuse Caddy's TLS certificate
+    depends_on: [caddy]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+      MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro   # set CADDYFILE=Caddyfile.cloudflare in .env when using Cloudflare
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  appdata:
+  caddy_data:
+  caddy_config:

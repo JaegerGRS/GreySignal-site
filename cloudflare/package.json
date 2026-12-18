@@ -1,0 +1,17 @@
+{
+  "name": "grey-signal-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply grey-signal --local",
+    "db:remote": "wrangler d1 migrations apply grey-signal --remote",
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "postal-mime": "^4.0.5",
+    "wrangler": "^4.148.0"
+  }
+}

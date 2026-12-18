@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Grey Signal" Language="1033" Version="$(var.Version)" Manufacturer="Grey Signal"
+           UpgradeCode="{6F1E7B54-3C2A-4D8E-9B71-5A0C4E2D8F13}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Description="Grey Signal PC pairing and rig companion" />
+    <!-- remove the old version first so the companion and guides are replaced -->
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of Grey Signal is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.Dist)\logo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Per-user install into %LOCALAPPDATA%\Programs\Grey Signal: no administrator prompt. -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsDir" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="Grey Signal">
+            <Directory Id="DOCSDIR" Name="docs" />
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"><Directory Id="StartMenuDir" Name="Grey Signal" /></Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="AppComponent" Guid="{B2C3D4E5-1A2B-4C3D-8E9F-0A1B2C3D4E5F}">
+        <RegistryValue Root="HKCU" Key="Software\Grey Signal" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <File Id="AppExe" Source="$(var.Dist)\Grey Signal.exe" />
+        <File Id="AppIco" Source="$(var.Dist)\logo.ico" />
+        <!-- the app registers "start with Windows" itself; remove it again on uninstall -->
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="GreySignal" Type="string" Value="" Action="write" />
+        <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="GreySignal" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="StartMenuDir">
+      <Component Id="StartShortcut" Guid="{D4E5F607-3C4D-4E5F-A0B1-2C3D4E5F6071}">
+        <Shortcut Id="StartMenuLink" Name="Grey Signal" Target="[#AppExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" Description="Open Grey Signal" />
+        <Shortcut Id="GuidesLink" Name="Grey Signal guides" Target="[DOCSDIR]" Description="Step-by-step guides" />
+        <RemoveFolder Id="RemoveStartDir" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Grey Signal" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="{E5F60718-4D5E-4F60-B1C2-3D4E5F607182}">
+        <Shortcut Id="DesktopLink" Name="Grey Signal" Target="[#AppExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\Grey Signal" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="Grey Signal" Level="1">
+      <ComponentRef Id="AppComponent" />
+      <ComponentRef Id="StartShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentGroupRef Id="DocsFiles" />
+    </Feature>
+
+    <!-- closes the PC companion before upgrading or removing -->
+    <CustomAction Id="CloseApp" Directory="TARGETDIR" ExeCommand="[SystemFolder]taskkill.exe /F /T /IM &quot;Grey Signal.exe&quot;" Execute="immediate" Return="ignore" Impersonate="yes" />
+    <InstallExecuteSequence><Custom Action="CloseApp" Before="InstallValidate" /></InstallExecuteSequence>
+
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open Grey Signal now" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchApplication" FileKey="AppExe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <UI>
+      <UIRef Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Order="999" Event="DoAction" Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed</Publish>
+    </UI>
+  </Product>
+
+</Wix>

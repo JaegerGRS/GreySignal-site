@@ -1,0 +1,37 @@
+GREY SIGNAL SECURITY (LINUX VPS + WINDOWS COMPANION)
+===================================================
+
+The website and admin run on Ubuntu. Windows is only a PC telemetry client. The Windows app does not open a port,
+serve web files, or need Tailscale.
+
+UBUNTU VPS
+  - Keep only TCP 80/443 public for Caddy/HTTPS. Restrict SSH (TCP 22) to your IP in Hostinger's firewall. Open TCP 25
+    only if the VPS directly receives email. Do not expose app port 8080 or SMTP 2525.
+  - Set SITE_URL to your VPS HTTPS address. A free IP-based hostname can be used if you do not own a domain; Caddy
+    obtains and renews a publicly trusted certificate when ports 80/443 are open and the hostname resolves to the VPS.
+  - An IP-based hostname such as sslip.io is only DNS: it does not hide the VPS IP or mitigate DDoS. Confirm upstream
+    network-level DDoS protection with your VPS provider. Host firewalls cannot prevent attacks that saturate the link.
+  - The admin requires a long password, rate-limits guesses, uses CSRF tokens, and binds sessions to the browser.
+  - Docker runs the app read-only with capabilities dropped. Persistent data is in the appdata volume; encrypt and
+    keep backups off-server.
+  - Pairing is enabled only with HTTPS. GSP1 keys expire after 10 minutes, can be exchanged once, and are stored only
+    as hashes. Each paired PC gets a distinct random token, stored only as a hash on the VPS. Revoke lost PCs at
+    Admin > Settings > Paired PCs.
+  - If using the Cloudflare proxy with a domain you control, use Full (strict), keep mail DNS-only, and maintain the
+    Cloudflare-only Caddy rules. Hiding the origin also requires preventing direct access to it and avoiding IP leaks;
+    no proxy makes the origin immune to attacks.
+
+WINDOWS PC
+  - Makes outbound HTTPS requests to the VPS; no inbound rules, router forwarding, DMZ or Tailscale are needed.
+  - Shares whitelisted hardware specs and usage only; no PC name, username, serial numbers, IP/MAC addresses, file names
+    or running programs.
+  - Stores the per-PC token in %APPDATA%\GreySignal\rig-config.json. Treat this file as a secret. Revoke it from VPS
+    Admin > Settings if the PC is lost.
+
+KEEP THESE SECRET
+  VPS .env, ADMIN_PASSWORD, GSP1 pairing keys, per-PC token files, SMTP relay credentials and any Cloudflare API token.
+  Never paste them into public issues, chats, screenshots or the website.
+
+TESTING
+  cd server ; npm test     (including pairing expiry, one-time use, token authentication and revocation)
+  cd cloudflare ; npm test
