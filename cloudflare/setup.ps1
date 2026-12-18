@@ -35,7 +35,13 @@ function Add-DomainRoutes([string]$path, [string]$domain) {
   $routes = "  `"routes`": [`n    { `"pattern`": `"$domain`", `"custom_domain`": true },`n    { `"pattern`": `"www.$domain`", `"custom_domain`": true }`n  ],`n"
   [IO.File]::WriteAllText($path, [regex]::Replace($t, '("main":\s*"[^"]+",\r?\n)', "`${1}`n$routes"))
 }
-function New-Secret([int]$bytes = 24) { -join ((1..$bytes) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) }) }
+function New-Secret([int]$bytes = 24) {
+  # Cryptographically secure (Get-Random is not)
+  $buf = New-Object byte[] $bytes
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  try { $rng.GetBytes($buf) } finally { $rng.Dispose() }
+  -join ($buf | ForEach-Object { '{0:x2}' -f $_ })
+}
 function Read-Plain([string]$prompt) {
   $s = Read-Host $prompt -AsSecureString
   $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
@@ -84,8 +90,8 @@ Step 'Setting your secrets'
 $admin = Read-Plain 'Admin password for /admin (12+ characters)'
 if ($admin.Length -lt 12) { throw 'The admin password must be at least 12 characters.' }
 $rig = New-Secret
-Write-Host "PC app token generated: $rig" -ForegroundColor Cyan
-Write-Host '  (it is also shown in Admin > Settings; the PC app needs it)'
+Write-Host 'PC app token generated and stored as a Cloudflare secret (not shown here).' -ForegroundColor Cyan
+Write-Host '  Sign in to /admin and open Settings to copy the PC app setup code.'
 $fwd = Read-Host 'Your Gmail address (copies of messages are forwarded here)'
 Set-Secret 'ADMIN_PASSWORD' $admin
 Set-Secret 'RIG_TOKEN' $rig

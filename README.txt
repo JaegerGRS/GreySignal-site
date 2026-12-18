@@ -1,11 +1,13 @@
 GREY SIGNAL: START HERE
 =======================
 
-The website, admin inbox and stats run on the Ubuntu VPS. Windows is only a small PC pairing and telemetry app.
+The website, admin inbox and stats run on Cloudflare at https://greysignal.uk (main), or on your own Ubuntu server.
+Windows is only a small PC pairing and telemetry app.
 
-1. Follow docs\5-self-host-on-a-server.txt to deploy the website to your Ubuntu VPS. You do not need to buy a domain.
+1. Deploy the website: run cloudflare\setup.ps1 -AttachDomain (see docs\2-deploy-to-cloudflare.txt), or follow
+   docs\5-self-host-on-a-server.txt to self-host on an Ubuntu server.
 2. Build/install the Windows companion with Build.cmd / Grey Signal Setup.msi.
-3. Open your VPS HTTPS address plus /admin, create a one-time pairing key, and paste it into Grey Signal on Windows.
+3. Open https://greysignal.uk/admin (or your server address plus /admin), create a one-time pairing key, and paste it into Grey Signal on Windows.
 4. Manage paired PCs in /admin > Settings; view the Windows PC's published hardware and live readings at /rig.html.
 
 The browser admin is the VPS control panel. The Windows app remains on the gaming PC because it reads that PC's
