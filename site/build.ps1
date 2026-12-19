@@ -1,7 +1,7 @@
 ﻿# Generates all Grey Signal pages from shared header/footer.
 # Defaults to the public site https://greysignal.uk. Pass -Origin to build for another HTTPS URL.
 param([string]$Origin = '')
-$YT = 'https://www.youtube.com/@Grey_Signal'
+$YT = 'https://www.youtube.com/@GreySignalYT'
 $SUB = "${YT}?sub_confirmation=1"
 $TWITCH = 'https://www.twitch.tv/grey_signal'
 $OUT = $PSScriptRoot
@@ -9,15 +9,16 @@ if (-not $Origin) { $Origin = 'https://greysignal.uk' }
 $ORIGIN = $Origin.TrimEnd('/')
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-$NAV = @(@('index.html','home','Home'), @('videos.html','videos','Transmissions'), @('ops.html','ops','Ops'), @('rig.html','rig','Rig'), @('about.html','about','About Grey'), @('contact.html','contact','Contact'))
+$NAV = @(@('/','home','Home'), @('/videos','videos','Transmissions'), @('/guides','guides','Guides'), @('/ops','ops','Ops'), @('/rig','rig','Rig'), @('/store','store','Store'), @('/about','about','About Grey'), @('/contact','contact','Contact'))
+# Products on sale live in store.json; the store page stays out of search results until it has at least one.
+$PRODUCTS = @(Get-Content "$OUT\store.json" -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ })
 
 function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $false) {
   if ($title.Length -gt 60) { throw "Title over 60 characters: $file" }
   if ($desc.Length -gt 155) { throw "Description over 155 characters: $file" }
-  $canon = if ($file -eq 'index.html') { "$ORIGIN/" } else { "$ORIGIN/$file" }
+  $canon = if ($file -eq 'index.html') { "$ORIGIN/" } else { "$ORIGIN/$($file -replace '\.html$', '')" }
   $robots = if ($noindex) { 'noindex, nofollow' } else { 'index, follow, max-image-preview:large' }
-  $base = if ($file -eq '404.html') { '<base href="/">' } else { '' }
-  $ogImage = "$ORIGIN/assets/og-image.png"
+    $ogImage = "$ORIGIN/assets/og-image.png"
   $ogAlt = 'Grey Signal: tactical shooters and FPS games, good comms and bad decisions'
   $crumb = ''
   if (-not $noindex -and $file -ne 'index.html') {
@@ -43,7 +44,6 @@ function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $
   <meta name="description" content="$desc">
   <meta name="robots" content="$robots">
   <link rel="canonical" href="$canon">
-  $base
   <meta name="theme-color" content="#101113">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -66,8 +66,8 @@ function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $
   <meta name="twitter:description" content="$desc">
   <meta name="twitter:image" content="$ogImage">
   <meta name="twitter:image:alt" content="$ogAlt">
-  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/style.css">
   $crumb
 </head>
 <body data-page="$key">
@@ -75,14 +75,14 @@ function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $
   <div class="progress" id="progress" aria-hidden="true"></div>
   <div class="topline">
     <div class="wrap topline-inner">
-      <div class="topline-left"><span class="live-dot" aria-hidden="true"></span><span>Signal found · Channel open</span></div>
+      <a class="topline-left" id="signalLink" href="$YT"><span class="live-dot" aria-hidden="true"></span><span id="signalText">Signal sleeping · Catch up on YouTube</span></a>
       <div class="topline-right">Tactical shooters / FPS / questionable decisions</div>
     </div>
   </div>
   <header>
     <nav class="wrap nav" aria-label="Main navigation">
-      <a class="brand" href="index.html" aria-label="Grey Signal home">
-        <img class="brand-mark" src="assets/logo.png" alt="" width="43" height="43">
+      <a class="brand" href="/" aria-label="Grey Signal home">
+        <img class="brand-mark" src="/assets/logo.png" alt="" width="43" height="43">
         <span class="brand-name">Grey<span>Signal</span></span>
       </a>
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
@@ -102,8 +102,10 @@ $body
         <a href="$YT/videos" target="_blank" rel="noopener">Videos ↗</a>
         <a href="$YT/shorts" target="_blank" rel="noopener">Shorts ↗</a>
         <a href="$TWITCH" target="_blank" rel="noopener">Twitch ↗</a>
-        <a href="about.html">About</a>
-        <a href="https://jaethetech.com" target="_blank" rel="noopener">JaeTheTech (main channel)</a>
+        <a href="/guides">Guides</a>
+        <a href="/store">Store</a>
+        <a href="/about">About</a>
+        <a href="https://jaethetech.com" target="_blank" rel="noopener">JaeTheTech, tech</a>
         <a href="https://jaegergrs.com" target="_blank" rel="noopener">Made by Jaeger Stratton, professional site</a>
       </div>
       <div class="copyright">© <span id="year">2026</span> Grey Signal</div>
@@ -111,17 +113,18 @@ $body
     <p class="mature-note">Content note: Grey Signal may feature fictional violence, warfare, blood, strong language and intense themes. Viewer discretion is advised.</p>
   </footer>
   <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
-  <script src="assets/main.js"></script>$extraScript
+  <script src="/assets/main.js"></script>$extraScript
 </body>
 </html>
 "@
+  New-Item -ItemType Directory -Force (Split-Path "$OUT\$file") | Out-Null
   [IO.File]::WriteAllText("$OUT\$file", $html, $utf8)
 }
 
 function Hero($crumb, $h1, $text) {
 @"
     <section class="page-hero"><div class="wrap">
-      <div class="crumbs"><a href="index.html">Home</a> / $crumb</div>
+      <div class="crumbs"><a href="/">Home</a> / $crumb</div>
       <div class="eyebrow">$crumb</div>
       $h1
       <p>$text</p>
@@ -149,7 +152,7 @@ function Band {
           <p>I'm Grey. If tactical shooters, FPS games and operations gone sideways sound like your kind of thing, the channel's waiting for you.</p>
         </div>
         <div class="band-action">
-          <img src="assets/subscribe.png" alt="Grey Signal subscribe badge" width="96" height="96" loading="lazy" decoding="async">
+          <img src="/assets/subscribe.png" alt="Grey Signal subscribe badge" width="96" height="96" loading="lazy" decoding="async">
           <a class="button" href="$SUB" target="_blank" rel="noopener">Join the fireteam <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -163,10 +166,22 @@ function Clip($cat, $tag, $label, $title, $desc, $href, $img, $pos = 'center') {
 
 $accent = { param($a, $b) "<h1>$a <span class='accent' style='display:inline'>$b</span></h1>" }
 
+# ---------------- GUIDES (text lives in content\guide-*.html) ----------------
+$GUIDES = @(
+  @{ slug = 'tactical-comms'; title = 'Good callouts in tactical shooters'; desc = 'How to give clear callouts in tactical shooters: the four-part contact report, common comms terms explained, and the habits that lose fights.'; h = @('Better', 'callouts.'); blurb = 'Say it once, say it short, and say where. The contact report and the words that matter.' },
+  @{ slug = 'extraction-shooters-for-beginners'; title = 'Extraction shooters for beginners'; desc = 'What an extraction shooter is, how it differs from battle royale, and a simple plan for your first raids so you leave with more than you brought.'; h = @('Get out', 'alive.'); blurb = 'What the genre is, a plan for your first raids, and when to walk away from a fight.' },
+  @{ slug = 'playing-tactical-shooters-solo'; title = 'Playing tactical shooters solo'; desc = 'How to play tactical and extraction shooters solo: picking fights, beating squads one at a time, using sound, and knowing when to leave.'; h = @('Solo', 'operations.'); blurb = 'No backup, no revive, no problem. Picking fights a squad cannot trade back.' }
+)
+function GuideCards([string]$skip = '') {
+  $i = 0
+  $c = $GUIDES | Where-Object { $_.slug -ne $skip } | ForEach-Object { $i++; "<a class=`"card reveal`" href=`"/guides/$($_.slug)`" data-index=`"0$i`"><div class=`"card-top`"><span>Guide</span><span class=`"card-icon`" aria-hidden=`"true`">→</span></div><div><h3>$($_.title)</h3><p>$($_.blurb)</p></div></a>" }
+  "<div class=`"cards cards-$i`">$($c -join "`n          ")</div>"
+}
+
 # ---------------- HOME ----------------
 $tick = ((1..4) | ForEach-Object { '<span>Tactical shooters <b>●</b> Close calls <b>●</b> Questionable plans <b>●</b> Good comms <b>●</b></span>' }) -join "`n      "
 $homeBody = @"
-    <img class="channel-banner" src="assets/banner-strip.jpg" alt="Grey Signal — Tactical Shooters, FPS, Operations" width="1920" height="520" fetchpriority="high" decoding="async">
+    <img class="channel-banner" src="/assets/banner-strip.jpg" alt="Grey Signal — Tactical Shooters, FPS, Operations" width="1920" height="520" fetchpriority="high" decoding="async">
 
     <section class="hero">
       <div class="wrap hero-grid">
@@ -181,9 +196,9 @@ $homeBody = @"
           </div>
           <div class="hero-note"><b aria-hidden="true">✱</b> No perfect runs. Just good stories.</div>
         </div>
-        <div class="artboard" id="artboard" role="img" aria-label="Operator silhouette inside a targeting reticle">
+        <div class="artboard" id="artboard" data-mood="sleeping">
           <div class="scan"></div>
-          <div class="art-top"><span class="tag"><i></i>Signal active</span><span>GS / 001</span></div>
+          <div class="art-top"><span class="tag"><i></i><span id="signalTag">Signal sleeping</span></span><span>GS / 001</span></div>
           <svg class="map-lines" viewBox="0 0 600 400" preserveAspectRatio="none" fill="none" stroke="#f2f0e9" stroke-width="1" aria-hidden="true">
             <path d="M0 60C80 20 150 100 240 60S400 20 600 70"/><path d="M0 100C80 60 160 140 250 100S410 60 600 110"/>
             <path d="M0 140C90 100 160 180 260 140S420 100 600 150"/><path d="M0 180C90 140 170 220 270 180S430 140 600 190"/>
@@ -191,17 +206,16 @@ $homeBody = @"
             <path d="M0 300C90 260 170 340 270 300S430 260 600 310"/>
           </svg>
           <div class="reticle-wrap" id="reticleWrap"><div class="reticle"></div></div>
-          <svg class="silhouette" viewBox="0 0 230 305" aria-hidden="true">
-            <path d="M62 62Q62 18 115 18Q168 18 168 62L172 84H58Z" fill="#17181a" stroke="#4a4b4e" stroke-width="2"/>
-            <rect x="82" y="68" width="66" height="14" fill="#ff5a1f" opacity=".85"/>
-            <path d="M58 100L172 100L205 150L190 215L168 205L172 160L160 230H70L58 160L62 205L40 215L25 150Z" fill="#2a2b2e" stroke="#4a4b4e" stroke-width="2"/>
-            <rect x="92" y="118" width="46" height="62" fill="#191a1d" stroke="#ff5a1f" stroke-opacity=".5"/>
-            <path d="M70 230H112V292H68ZM118 230H160L164 292H120Z" fill="#242528" stroke="#4a4b4e" stroke-width="2"/>
-          </svg>
-          <div class="edge-label">LAT 51.50 / LON 00.12</div>
+          <div class="grey" id="grey">
+            <img class="on" data-face="sleep" src="/assets/grey/sleep.webp" alt="Grey, the Grey Signal operator, wearing his headset" width="620" height="827" decoding="async">
+            <img data-face="idle" data-src="/assets/grey/idle.webp" alt="" width="620" height="827" decoding="async">
+            <img data-face="talk" data-src="/assets/grey/talk.webp" alt="" width="620" height="827" decoding="async">
+          </div>
+          <span class="emote" id="emote" aria-hidden="true">Z z z</span>
+          <div class="edge-label">GREY / ON COMMS</div>
           <div class="art-caption">
-            <div><small>Mission status</small><strong id="missionStatus">Plan: Adapting</strong></div>
-            <div class="coord">Comms: Good<br><span id="planStatus">Plan: TBD</span></div>
+            <div><small>Mission status</small><strong id="missionStatus">Sleeping</strong></div>
+            <div class="coord"><span id="commsStatus">Comms: Zzz</span><br><span id="planStatus">Plan: Recharging</span></div>
           </div>
         </div>
       </div>
@@ -234,7 +248,12 @@ $homeBody = @"
           $(Clip 'shorts' 'SHORTS' 'Shorts' 'Close calls, quick cuts' 'The best (and worst) moments in under a minute.' "$YT/shorts" 'banner-strip.jpg')
           $(Clip 'live' 'LIVE' 'Twitch' 'Live ops, live chaos' 'Squad up in chat and watch the plan fall apart in real time.' $TWITCH 'welcome.jpg' 'left')
         </div>
-        <div class="feed-more"><a class="button button-secondary" href="videos.html">All transmissions <span class="arrow" aria-hidden="true">→</span></a></div>
+        <div class="feed-more"><a class="button button-secondary" href="/videos">All transmissions <span class="arrow" aria-hidden="true">→</span></a></div>
+    </div></section>
+
+    <section class="section"><div class="wrap">
+        $(Heading 'Field manual' 'Better plans. <em>Allegedly.</em>' 'Short, practical guides for tactical and extraction shooters. No stream needed.')
+        $(GuideCards)
     </div></section>
 
 $(Band)
@@ -243,7 +262,7 @@ $ldObj = [ordered]@{
   '@context' = 'https://schema.org'
   '@graph' = @(
     [ordered]@{ '@type' = 'WebSite'; '@id' = "$ORIGIN/#website"; url = "$ORIGIN/"; name = 'Grey Signal'; description = 'Tactical shooters, FPS games and operations gone sideways.'; inLanguage = 'en-GB'; publisher = [ordered]@{ '@id' = "$ORIGIN/#organization" } },
-    [ordered]@{ '@type' = 'Organization'; '@id' = "$ORIGIN/#organization"; name = 'Grey Signal'; url = "$ORIGIN/"; logo = [ordered]@{ '@type' = 'ImageObject'; url = "$ORIGIN/assets/logo.png" }; sameAs = @($TWITCH, 'https://www.youtube.com/@Grey_Signal', 'https://jaegergrs.com') }
+    [ordered]@{ '@type' = 'Organization'; '@id' = "$ORIGIN/#organization"; name = 'Grey Signal'; url = "$ORIGIN/"; logo = [ordered]@{ '@type' = 'ImageObject'; url = "$ORIGIN/assets/logo.png" }; sameAs = @($TWITCH, 'https://www.youtube.com/@GreySignalYT', 'https://jaegergrs.com') }
   )
 }
 $ld = '<script type="application/ld+json">' + ($ldObj | ConvertTo-Json -Depth 8 -Compress) + '</script>'
@@ -253,7 +272,7 @@ Page 'index.html' 'home' 'Grey Signal — Tactical FPS, questionable plans' 'Wel
 $videos = @"
 $(Hero 'Transmissions' (& $accent 'All' 'intel.') 'Everything Grey Signal in one place. Filter by format, then jump straight to the channel.')
     <section class="section"><div class="wrap">
-      <div class="hero-banner reveal"><img src="assets/welcome.jpg" alt="Welcome to Grey Signal — Tactical Shooters, FPS Games" width="1400" height="788" loading="lazy" decoding="async"></div>
+      <div class="hero-banner reveal"><img src="/assets/welcome.jpg" alt="Welcome to Grey Signal — Tactical Shooters, FPS Games" width="1400" height="788" loading="lazy" decoding="async"></div>
       <h2 class="sr-only">Channel links</h2>
       <div class="filters" role="group" aria-label="Filter transmissions" style="margin-top:26px">
         <button class="chip on" data-filter="all" aria-pressed="true">All</button><button class="chip" data-filter="videos" aria-pressed="false">Videos</button>
@@ -265,9 +284,9 @@ $(Hero 'Transmissions' (& $accent 'All' 'intel.') 'Everything Grey Signal in one
         $(Clip 'live' 'LIVE' 'Streams' 'Past broadcasts' 'Catch up on streams you missed.' "$YT/streams" 'welcome.jpg' 'right')
         $(Clip 'videos' 'PLAYLISTS' 'Videos' 'Playlists' 'Series and sessions grouped by game.' "$YT/playlists" 'banner-strip.jpg' 'left')
         $(Clip 'live' 'TWITCH' 'Live' 'Live on Twitch' 'Join chat and squad up in real time.' $TWITCH 'welcome.jpg' 'left')
-        $(Clip 'videos' 'COMMUNITY' 'Videos' 'Community posts' 'Polls, updates and behind the scenes.' "$YT/community" 'welcome.jpg')
+        $(Clip 'videos' 'COMMUNITY' 'Videos' 'Community posts' 'Polls, updates and behind the scenes.' "$YT/posts" 'welcome.jpg')
       </div>
-      <p class="note-small">Tip: once you have specific video links, swap them into build.ps1 so each card points to its own upload.</p>
+      <p class="note-small">Every card opens the matching section of the Grey Signal channel.</p>
     </div></section>
 $(Band)
 "@
@@ -331,7 +350,7 @@ $(Hero 'Rig' (& $accent 'The' 'rig.') 'Live specs straight from the PC I play an
     <section class="section"><div class="wrap"><p class="rig-note">Specs are read automatically from my PC. Only hardware details are shared: no personal information, no files, no network details.</p></div></section>
 $(Band)
 "@
-Page 'rig.html' 'rig' 'The Rig — Grey Signal' 'Live PC specs and telemetry from the Grey Signal gaming rig.' $rigBody '<script src="assets/rig.js"></script>'
+Page 'rig.html' 'rig' 'The Rig — Grey Signal' 'Live PC specs, load and temperatures from the gaming rig Grey plays and streams tactical shooters on.' $rigBody '<script src="/assets/rig.js"></script>'
 # ---------------- ABOUT ----------------
 $about = @"
 $(Hero 'About Grey' (& $accent "Who's on" 'comms?') 'A tactical-shooter fan with a mic, a headset and a plan that rarely survives first contact.')
@@ -357,7 +376,7 @@ $(Hero 'About Grey' (& $accent "Who's on" 'comms?') 'A tactical-shooter fan with
     <section class="section"><div class="wrap"><p class="quote reveal">"Good comms. <em>Bad decisions.</em> No perfect runs. Just good stories."</p></div></section>
 $(Band)
 "@
-Page 'about.html' 'about' 'About Grey — Grey Signal' 'About Grey and the Grey Signal channel.' $about
+Page 'about.html' 'about' 'About Grey — Grey Signal' 'Meet Grey, the voice behind Grey Signal: tactical shooters, FPS games, good comms and plans that rarely survive first contact.' $about
 
 # ---------------- CONTACT ----------------
 $contact = @"
@@ -365,7 +384,7 @@ $(Hero 'Contact' (& $accent 'Open a' 'channel.') 'Business, collabs, or just say
     <section class="section"><div class="wrap">
       <h2 class="sr-only">Where to find Grey</h2>
       <div class="channel-cards">
-        <a class="card reveal" href="$YT" target="_blank" rel="noopener" data-index="YT"><div class="card-top"><span>Primary</span><span class="card-icon" aria-hidden="true">▶</span></div><div><h3>YouTube</h3><p>@Grey_Signal — videos, shorts and streams.</p></div></a>
+        <a class="card reveal" href="$YT" target="_blank" rel="noopener" data-index="YT"><div class="card-top"><span>Primary</span><span class="card-icon" aria-hidden="true">▶</span></div><div><h3>YouTube</h3><p>@GreySignalYT — videos, shorts and streams.</p></div></a>
         <a class="card reveal" href="$TWITCH" target="_blank" rel="noopener" data-index="TV"><div class="card-top"><span>Live</span><span class="card-icon" aria-hidden="true">●</span></div><div><h3>Twitch</h3><p>grey_signal — live ops and chat.</p></div></a>
         <a class="card reveal" href="$SUB" target="_blank" rel="noopener" data-index="+"><div class="card-top"><span>Join</span><span class="card-icon" aria-hidden="true">✱</span></div><div><h3>Subscribe</h3><p>Join the fireteam in one click.</p></div></a>
       </div>
@@ -385,14 +404,64 @@ $(Hero 'Contact' (& $accent 'Open a' 'channel.') 'Business, collabs, or just say
       </div>
     </div></section>
 "@
-Page 'contact.html' 'contact' 'Contact — Grey Signal' 'Get in touch with Grey Signal.' $contact
+Page 'contact.html' 'contact' 'Contact — Grey Signal' 'Message Grey Signal about collabs, business or feedback, or find the tactical shooter channel on YouTube and Twitch.' $contact
+
+# ---------------- GUIDES ----------------
+$gIndex = @"
+$(Hero 'Guides' (& $accent 'Field' 'manual.') 'Short, practical guides for tactical and extraction shooters. Read one between matches.')
+    <section class="section"><div class="wrap">
+      <h2 class="sr-only">All guides</h2>
+      $(GuideCards)
+    </div></section>
+$(Band)
+"@
+Page 'guides.html' 'guides' 'Tactical shooter guides — Grey Signal' 'Short, practical guides for tactical and extraction shooters: callouts, first raids and playing solo, from Grey Signal.' $gIndex
+foreach ($g in $GUIDES) {
+  $text = [IO.File]::ReadAllText("$OUT\content\guide-$($g.slug).html")
+  $body = @"
+    <section class="page-hero"><div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / $($g.title)</div>
+      <div class="eyebrow">Guide</div>
+      $(& $accent $g.h[0] $g.h[1])
+      <p>$($g.blurb)</p>
+    </div></section>
+    <section class="section"><div class="wrap"><article class="prose">
+$text
+    </article></div></section>
+    <section class="section"><div class="wrap">
+      $(Heading 'Keep reading' 'More <em>guides.</em>')
+      $(GuideCards $g.slug)
+    </div></section>
+$(Band)
+"@
+  $art = [ordered]@{ '@context' = 'https://schema.org'; '@type' = 'Article'; headline = $g.title; description = $g.desc; inLanguage = 'en-GB'; datePublished = '2026-12-19'; dateModified = '2026-12-19'
+    image = "$ORIGIN/assets/og-image.png"; mainEntityOfPage = "$ORIGIN/guides/$($g.slug)"; author = [ordered]@{ '@type' = 'Organization'; name = 'Grey Signal'; url = "$ORIGIN/" }; publisher = [ordered]@{ '@id' = "$ORIGIN/#organization" } }
+  Page "guides\$($g.slug).html" 'guides' "$($g.title) — Grey Signal" $g.desc $body ('<script type="application/ld+json">' + ($art | ConvertTo-Json -Depth 6 -Compress) + '</script>')
+}
+
+# ---------------- STORE ----------------
+$esc = { param($v) [Net.WebUtility]::HtmlEncode([string]$v) }
+$items = if ($PRODUCTS.Count) {
+  '<div class="cards">' + (($PRODUCTS | ForEach-Object { "<a class=`"card product reveal`" href=`"$(& $esc $_.url)`" target=`"_blank`" rel=`"noopener`"><img src=`"$(& $esc $_.image)`" alt=`"$(& $esc $_.name)`" loading=`"lazy`" decoding=`"async`"><div><h3>$(& $esc $_.name)</h3><p>$(& $esc $_.description)</p><p class=`"price`">$(& $esc $_.price)</p></div></a>" }) -join '') + '</div><p class="note-small">Buying opens the secure checkout page for that item.</p>'
+} else {
+  '<div class="panel reveal"><div class="eyebrow">Supply drop inbound</div><h2>Nothing on the shelves yet.</h2><p class="store-empty">The first Grey Signal items will be listed here, each with its price and a link to buy it. Until then, the guides are free and the videos are on YouTube.</p><div class="hero-actions"><a class="button" href="/guides">Read the guides <span class="arrow" aria-hidden="true">→</span></a><a class="button button-secondary" href="/contact">Ask about the store</a></div></div>'
+}
+$store = @"
+$(Hero 'Store' (& $accent 'Supply' 'drop.') 'Gear and merch from Grey Signal.')
+    <section class="section"><div class="wrap">
+      <h2 class="sr-only">Products</h2>
+      $items
+    </div></section>
+"@
+Page 'store.html' 'store' 'Store — Grey Signal' 'The Grey Signal store: gear and merch for tactical shooter fans.' $store '' ($PRODUCTS.Count -eq 0)
+
 # ---------------- 404 ----------------
 $nf = @"
 $(Hero '404' (& $accent 'Signal' 'lost.') 'That page does not exist, or it was moved. Check the frequency and try again.')
     <section class="section"><div class="wrap"><div class="hero-actions" style="margin-top:0">
-      <a class="button" href="/index.html">Back to base <span class="arrow" aria-hidden="true">→</span></a>
-      <a class="button button-secondary" href="/videos.html">Transmissions</a>
-      <a class="button button-secondary" href="/contact.html">Report a problem</a>
+      <a class="button" href="/">Back to base <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="button button-secondary" href="/videos">Transmissions</a>
+      <a class="button button-secondary" href="/contact">Report a problem</a>
     </div></div></section>
 "@
 Page '404.html' '404' 'Signal lost — Grey Signal' 'Page not found.' $nf '' $true
@@ -404,7 +473,8 @@ $robots = "User-agent: *`nAllow: /`nDisallow: /admin`nDisallow: /api/$sitemapRef
 if ($ORIGIN) {
   $today = (Get-Date).ToString('yyyy-MM-dd')
   # ops (noindex) and the 404 page are deliberately left out of the sitemap.
-  $urls = @('', 'videos.html', 'rig.html', 'about.html', 'contact.html') | ForEach-Object { "  <url><loc>$ORIGIN/$_</loc><lastmod>$today</lastmod></url>" }
+  $pages = @('', 'videos', 'guides') + @($GUIDES | ForEach-Object { "guides/$($_.slug)" }) + @('rig', 'about', 'contact') + @(if ($PRODUCTS.Count) { 'store' })
+  $urls = $pages | ForEach-Object { "  <url><loc>$ORIGIN/$_</loc><lastmod>$today</lastmod></url>" }
   [IO.File]::WriteAllText("$OUT\sitemap.xml", "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<urlset xmlns=`"http://www.sitemaps.org/schemas/sitemap/0.9`">`n$($urls -join "`n")`n</urlset>`n", $utf8)
 } elseif (Test-Path "$OUT\sitemap.xml") {
   Remove-Item "$OUT\sitemap.xml"

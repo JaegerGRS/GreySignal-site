@@ -147,12 +147,12 @@ try {
 
   // --- stats: outbound clicks
   const click = (url, h = {}) => fetch(base + '/api/click', { method: 'POST', body: form({ url, page: '/' }), headers: { ...BROWSER, ...h } });
-  r = await click('https://www.youtube.com/@Grey_Signal');
+  r = await click('https://www.youtube.com/@GreySignalYT');
   ok(r.status === 204, 'click beacon accepted');
   await click('https://www.twitch.tv/grey_signal');
   await click('https://www.twitch.tv/grey_signal', { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1' });
   await click('https://evil.example.com/spam'); // not a link on the site: ignored
-  await click('https://www.youtube.com/@Grey_Signal', { 'user-agent': 'Googlebot/2.1' }); // bot: ignored
+  await click('https://www.youtube.com/@GreySignalYT', { 'user-agent': 'Googlebot/2.1' }); // bot: ignored
 
   const month = new Date().toISOString().slice(0, 7);
   const stats = await (await get(`/admin/stats?m=${month}`)).text();

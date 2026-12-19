@@ -2,6 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "grey-signal",
   "main": "src/index.js",
+
+  "routes": [
+    { "pattern": "greysignal.uk", "custom_domain": true },
+    { "pattern": "www.greysignal.uk", "custom_domain": true }
+  ],
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
 
@@ -14,14 +19,14 @@
   "assets": {
     "directory": "../site",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/*.html", "/robots.txt", "/sitemap.xml", "/api/*", "/admin", "/admin/*"],
+    "run_worker_first": ["/*", "!/assets/*"],
     "html_handling": "none",
     "not_found_handling": "404-page"
   },
 
   // Messages, stats and sessions. Run: npx wrangler d1 create grey-signal, then paste the database_id here.
   "d1_databases": [
-    { "binding": "DB", "database_name": "grey-signal", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "grey-signal", "database_id": "a654c6e1-532c-4e0a-9a1b-8e1d4a3df378", "migrations_dir": "migrations" }
   ],
 
   // Real-time PC stats relay (server-sent events)
@@ -31,15 +36,19 @@
   // Cloudflare Email Service: sending (verified destinations are free; any recipient needs Workers Paid)
   "send_email": [{ "name": "EMAIL" }],
 
-  // Retries failed emails and tidies old data every 5 minutes
-  "triggers": { "crons": ["*/5 * * * *"] },
+  // Reads the stream picture to set the mood shown on the home page (about 6 of the 10,000 free daily units per read)
+  "ai": { "binding": "AI" },
+
+  // Every minute: is the stream live? Every 5 minutes: retries failed emails and tidies old data
+  "triggers": { "crons": ["* * * * *", "*/5 * * * *"] },
 
   "vars": {
     "DOMAIN": "greysignal.uk",
     "SITE_URL": "https://greysignal.uk",
     "FROM_ADDRESS": "hello@greysignal.uk",
     "ALIASES": "contact@greysignal.uk,business@greysignal.uk",
-    "STATS_TZ": "Europe/London"
+    "STATS_TZ": "Europe/London",
+    "TWITCH_CHANNEL": "grey_signal"
   },
 
   "observability": { "enabled": true }

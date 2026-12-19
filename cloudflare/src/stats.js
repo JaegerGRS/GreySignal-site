@@ -60,7 +60,7 @@ export async function recordClick(env, { url, host, page, ip, ua }) {
 
 // ---------- known outbound links: only links that really exist on the site are counted ----------
 export const normUrl = (u) => { try { const x = new URL(u); x.hash = ''; return x.toString(); } catch { return ''; } };
-const PAGES = ['/index.html', '/videos.html', '/ops.html', '/rig.html', '/about.html', '/contact.html'];
+const PAGES = ['/index.html', '/videos.html', '/ops.html', '/rig.html', '/about.html', '/contact.html', '/guides.html', '/store.html'];
 let known = { at: 0, set: new Set() };
 export async function knownLinks(env, origin) {
   if (Date.now() - known.at < 600000 && known.set.size) return known.set;

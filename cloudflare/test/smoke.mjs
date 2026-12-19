@@ -24,7 +24,14 @@ async function until(fn, ms = 20000) { const t = Date.now(); while (Date.now() -
 // fake email API (Resend-compatible) that records everything the Worker sends
 const sent = [];
 let sentCounter = 0;
+let stream = 'offline'; // fake Twitch preview: redirects while offline, a picture while live
 const api = http.createServer((req, res) => {
+  if (req.url.startsWith('/preview/')) {
+    if (stream === 'broken') { res.writeHead(503); return res.end(); }
+    if (stream === 'offline') { res.writeHead(302, { Location: '/404_preview.jpg' }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    return res.end(Buffer.from([255, 216, 255, 217]));
+  }
   let body = '';
   req.on('data', (c) => (body += c));
   req.on('end', () => {
@@ -43,7 +50,7 @@ execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'grey-sig
 let log = '';
 const child = spawn(process.execPath, [wrangler, 'dev', '--port', String(PORT), '--local', '--persist-to', persist,
   '--var', `ADMIN_PASSWORD:${PASS}`, '--var', `RIG_TOKEN:${RIG}`, '--var', 'FORWARD_TO:owner@gmail.test',
-  '--var', 'MAIL_DRIVER:resend', '--var', 'RESEND_API_KEY:test-key', '--var', `RESEND_URL:http://127.0.0.1:${API}/emails`],
+  '--var', 'MAIL_DRIVER:resend', '--var', 'RESEND_API_KEY:test-key', '--var', `RESEND_URL:http://127.0.0.1:${API}/emails`, '--var', `TWITCH_PREVIEW:http://127.0.0.1:${API}/preview/`],
 { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
 child.stdout.on('data', (d) => (log += d));
 child.stderr.on('data', (d) => (log += d));
@@ -69,7 +76,30 @@ try {
   r = await fetch(base + '/no/such/page');
   ok(r.status === 404 && (await r.text()).includes('Signal'), 'custom 404 page with a 404 status');
   ok((await (await fetch(base + '/robots.txt')).text()).includes('Disallow: /admin'), 'robots.txt blocks the admin');
-  ok((await (await fetch(base + '/sitemap.xml')).text()).includes('https://greysignal.uk/videos.html'), 'sitemap served');
+  ok((await (await fetch(base + '/sitemap.xml')).text()).includes('https://greysignal.uk/videos</loc>'), 'sitemap served with clean addresses');
+  for (const [from, to] of [['/index.html', '/'], ['/about.html', '/about'], ['/about/', '/about'], ['/guides/tactical-comms.html?x=1', '/guides/tactical-comms?x=1'], ['//evil.test/x.html', '/evil.test/x']]) {
+    r = await fetch(base + from, { redirect: 'manual' });
+    ok(r.status === 301 && r.headers.get('location') === to, `${from} moves to ${to}`);
+  }
+  ok((await fetch(base + '/about')).status === 200 && (await fetch(base + '/guides/tactical-comms')).status === 200 && (await fetch(base + '/store')).status === 200, 'clean addresses served');
+  ok((await fetch(base + '/store.json')).status === 404 && (await fetch(base + '/content/guide-tactical-comms')).status === 404, 'source files not published');
+
+  // --- live status
+  const signal = async () => (await fetch(base + '/api/signal')).json();
+  const tick = () => fetch(base + '/cdn-cgi/handler/scheduled?cron=*+*+*+*+*').then((x) => x.text());
+  let sig = await signal();
+  ok(sig.live === false && sig.mood === 'sleeping', 'asleep before any check');
+  await tick(); sig = await signal();
+  ok(sig.live === false && sig.mood === 'sleeping', 'asleep while the stream is offline');
+  stream = 'live'; await tick(); sig = await signal();
+  ok(sig.live === true && sig.mood === '', 'active once the stream is live, even if the mood cannot be read');
+  stream = 'broken'; await tick(); sig = await signal();
+  ok(sig.live === true, 'one failed Twitch check does not end the stream');
+  stream = 'offline'; await tick(); sig = await signal();
+  ok(sig.live === false && sig.mood === 'sleeping', 'asleep again when the stream ends');
+  const { parseMood } = await import('../src/signal.js');
+  const reply = (content) => ({ choices: [{ message: { content } }] });
+  ok(parseMood(reply('{"mood":"contact"}')) === 'contact' && parseMood(reply('{"mood":"<b>hi</b>"}')) === '' && parseMood(reply('nonsense')) === '' && parseMood(null) === '', 'only known moods are ever shown');
   ok((await fetch(base + '/api/rig.json')).status === 200, 'rig.json is 200 even before anything is published');
 
   // --- contact form
@@ -142,17 +172,17 @@ try {
   const visit = (p, h = {}) => fetch(base + p, { headers: { ...BROWSER, ...h } }).then((x) => x.text());
   await visit('/');
   await visit('/', { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1', referer: 'https://www.youtube.com/watch?v=abc' });
-  await visit('/videos.html');
+  await visit('/videos');
   await visit('/', { 'user-agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)' });
   await visit('/', { 'sec-fetch-dest': 'image' });
   await fetch(base + '/', { headers: { ...BROWSER, cookie } }).then((x) => x.text());
   await visit('/assets/style.css');
   const click = (url, h = {}) => fetch(base + '/api/click', { method: 'POST', body: form({ url, page: '/' }), headers: { ...BROWSER, ...h } });
-  ok((await click('https://www.youtube.com/@Grey_Signal')).status === 204, 'click beacon accepted');
+  ok((await click('https://www.youtube.com/@GreySignalYT')).status === 204, 'click beacon accepted');
   await click('https://www.twitch.tv/grey_signal');
   await click('https://www.twitch.tv/grey_signal', { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/604.1' });
   await click('https://evil.example.com/spam');
-  await click('https://www.youtube.com/@Grey_Signal', { 'user-agent': 'Googlebot/2.1' });
+  await click('https://www.youtube.com/@GreySignalYT', { 'user-agent': 'Googlebot/2.1' });
   await sleep(800);
 
   const month = new Date().toISOString().slice(0, 7);

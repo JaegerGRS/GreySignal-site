@@ -6,6 +6,7 @@ import { loadRig, rigTokenOk, sanitizeLive, saveRig } from './rig.js';
 import { BOT_RE, isBrowser, knownLinks, normUrl, recordClick, recordView } from './stats.js';
 import { EMAIL_RE, clientIp, cleanText, html, json, now, oneLine, parseCookies, readForm, secure, text } from './util.js';
 import { run } from './db.js';
+import { currentSignal, refreshSignal } from './signal.js';
 
 export { RigHub } from './rig-hub.js';
 
@@ -109,14 +110,11 @@ async function serveSite(request, env, ctx, url) {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
     }));
   }
-  if (path === '/sitemap.xml') {
-    const pages = ['', 'videos.html', 'rig.html', 'about.html', 'contact.html'];
-    const urls = pages.map((page) => `  <url><loc>${siteUrl}/${page}</loc></url>`).join('\n');
-    return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
-      headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
-    }));
-  }
-  if (path.endsWith('/')) path += 'index.html';
+  // Clean addresses: /about, never /about.html or /about/; the home page is just /
+  const clean = path.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/+$/, '$1');
+  if (clean !== path) return secure(new Response(null, { status: 301, headers: { Location: `${clean.replace(/^\/{2,}/, '/')}${url.search}` } }));
+  if (path === '/') path = '/index.html';
+  else if (!/\.[a-z0-9]+$/i.test(path)) path += '.html';
   const assetUrl = new URL(path, url.origin);
   let res = await env.ASSETS.fetch(new Request(assetUrl, request));
   const isHtml = path.endsWith('.html');
@@ -126,7 +124,7 @@ async function serveSite(request, env, ctx, url) {
     return secure(new Response(nf.ok ? nf.body : 'Not found', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }));
   }
   if (isHtml && shouldCount(request)) {
-    ctx.waitUntil(recordView(env, { path: path === '/index.html' ? '/' : path, referrer: request.headers.get('referer'), ip: clientIp(request), ua: request.headers.get('user-agent') || '' }).catch((e) => console.error('stats', e.message)));
+    ctx.waitUntil(recordView(env, { path: clean, referrer: request.headers.get('referer'), ip: clientIp(request), ua: request.headers.get('user-agent') || '' }).catch((e) => console.error('stats', e.message)));
   }
   // HTML always revalidates (edits show at once and every visit reaches the counter); assets are cached for a day
   const cache = isHtml ? 'no-cache' : /\.(css|js)$/.test(path) ? 'public, max-age=300' : path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600';
@@ -137,8 +135,15 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   const p = url.pathname;
 
+  // One address for visitors and search engines: https://greysignal.uk (no www, no plain http)
+  const www = url.hostname === `www.${env.DOMAIN}`;
+  if ((www || request.headers.get('x-forwarded-proto') === 'http') && ['GET', 'HEAD'].includes(request.method) && !p.startsWith('/api/')) {
+    return secure(new Response(null, { status: 301, headers: { Location: `https://${www ? env.DOMAIN : url.host}${p}${url.search}` } }));
+  }
+
   if (p === '/api/contact') return request.method === 'POST' ? handleContact(request, env, ctx) : text('POST only', 405, { Allow: 'POST' });
   if (p === '/api/click') return request.method === 'POST' ? handleClick(request, env, url) : text('POST only', 405, { Allow: 'POST' });
+  if (p === '/api/signal') return json(await currentSignal(env), 200, { 'Cache-Control': 'public, max-age=20' });
   if (p === '/api/rig.json' || p.startsWith('/api/rig')) return handleRig(request, env, url);
   if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env, ctx, url, (path) => hubFetch(env, path).then((r) => r.json()));
   return serveSite(request, env, ctx, url);
@@ -165,8 +170,9 @@ export default {
     }
   },
 
-  // every 5 minutes: retry failed emails and tidy old rows
+  // every minute: check the stream; every 5 minutes: retry failed emails and tidy old rows
   async scheduled(event, env, ctx) {
+    if (event.cron === '* * * * *') return refreshSignal(env).catch((err) => console.error('signal:', err.message));
     ctx.waitUntil((async () => {
       await processQueue(env);
       await run(env, 'DELETE FROM sessions WHERE exp < ?', now());

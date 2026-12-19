@@ -59,12 +59,53 @@
     counters.forEach(function (el) { renderCount(el, 0); co.observe(el); });
   } else counters.forEach(function (el) { renderCount(el, el.dataset.count); });
 
-  // hero status + reticle parallax
-  var ms = $('#missionStatus'), ps = $('#planStatus'), art = $('#artboard'), rw = $('#reticleWrap');
-  var statuses = [['Plan: Adapting', 'Plan: TBD'], ['Plan: Improvising', 'Plan: Gone'], ['Plan: Abandoned', 'Plan: What plan?'], ['Plan: Full send', 'Plan: Vibes']];
-  if (ms && ps && !reduce) {
-    var si = 0;
-    setInterval(function () { si = (si + 1) % statuses.length; ms.textContent = statuses[si][0]; ps.textContent = statuses[si][1]; }, 3200);
+  // live status: asleep unless the stream is on; while live, the mood comes from the game (see /api/signal)
+  var art = $('#artboard'), rw = $('#reticleWrap');
+  var YT = 'https://www.youtube.com/@GreySignalYT', TV = 'https://www.twitch.tv/grey_signal';
+  var MOODS = { // status, comms, plan, symbol by his head, faces he switches between
+    sleeping: ['Sleeping', 'Zzz', 'Recharging', 'Z z z', ['sleep']],
+    live: ['On air', 'Open', 'Adapting', '', ['idle', 'idle', 'talk']],
+    lobby: ['Gearing up', 'Good', 'In progress', '...', ['idle', 'talk']],
+    calm: ['Moving quiet', 'Whispers', 'Holding', '', ['idle']],
+    contact: ['In contact', 'Loud', 'Gone', '!', ['talk', 'idle', 'talk']],
+    down: ['Man down', 'Silent', 'Abandoned', '...', ['sleep']],
+    win: ['Mission complete', 'Cheering', 'It worked?', '★', ['talk', 'idle']],
+    break: ['Short break', 'Paused', 'Refuelling', '...', ['idle']]
+  };
+  var mood = 'sleeping', faceTimer = 0;
+  function face(name) { $$('#grey img').forEach(function (i) { if (i.dataset.src) { i.src = i.dataset.src; i.removeAttribute('data-src'); } i.classList.toggle('on', i.dataset.face === name); }); }
+  function animate() { // talking and blinking
+    clearTimeout(faceTimer);
+    var f = MOODS[mood][4], i = 0;
+    face(f[0]);
+    if (reduce || f[0] === 'sleep') return;
+    (function next() {
+      var blink = Math.random() < .12;
+      face(blink ? 'sleep' : f[i++ % f.length]);
+      faceTimer = setTimeout(next, blink ? 130 : f.length > 1 ? 180 + Math.random() * 320 : 1400 + Math.random() * 2200);
+    })();
+  }
+  function setSignal(next) {
+    if (!MOODS[next]) next = 'live';
+    var m = MOODS[next], live = next !== 'sleeping', link = $('#signalLink');
+    document.body.classList.toggle('is-live', live);
+    if (link) { link.href = live ? TV : YT; $('#signalText').textContent = live ? 'Live now · ' + m[0] + ' · Watch on Twitch' : 'Signal sleeping · Catch up on YouTube'; }
+    if (!art || (next === mood && art.dataset.ready)) return;
+    mood = next; art.dataset.ready = '1'; art.dataset.mood = next;
+    $('#signalTag').textContent = live ? 'Signal active' : 'Signal sleeping';
+    $('#missionStatus').textContent = m[0]; $('#commsStatus').textContent = 'Comms: ' + m[1]; $('#planStatus').textContent = 'Plan: ' + m[2];
+    $('#emote').textContent = m[3];
+    if (live) animate(); else { clearTimeout(faceTimer); face('sleep'); }
+  }
+  var preview = (location.search.match(/[?&]mood=([a-z]+)/) || [])[1]; // ?mood=win shows one look without being live
+  if (preview && MOODS[preview]) setSignal(preview);
+  else {
+    var check = function () {
+      if (document.hidden) return;
+      fetch('/api/signal').then(function (r) { return r.json(); }).then(function (s) { setSignal(s.live ? s.mood || 'live' : 'sleeping'); }).catch(function () {});
+    };
+    check(); setInterval(check, 60000);
+    document.addEventListener('visibilitychange', check);
   }
   if (art && rw && !reduce) {
     art.addEventListener('mousemove', function (e) {

@@ -1,7 +1,7 @@
 # Grey Signal
 
 The website for **Grey Signal**, an extraction shooter and tactical FPS channel: [greysignal.uk](https://greysignal.uk).
-Streams on [Twitch](https://www.twitch.tv/grey_signal) and [YouTube](https://www.youtube.com/@Grey_Signal).
+Streams on [Twitch](https://www.twitch.tv/grey_signal) and [YouTube](https://www.youtube.com/@GreySignalYT).
 
 The repo holds three parts:
 
