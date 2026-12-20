@@ -16,7 +16,8 @@ $PRODUCTS = @(Get-Content "$OUT\store.json" -Raw -Encoding UTF8 | ConvertFrom-Js
 function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $false) {
   if ($title.Length -gt 60) { throw "Title over 60 characters: $file" }
   if ($desc.Length -gt 155) { throw "Description over 155 characters: $file" }
-  $canon = if ($file -eq 'index.html') { "$ORIGIN/" } else { "$ORIGIN/$($file -replace '\.html$', '')" }
+  $canon = if ($file -eq 'index.html') { "$ORIGIN/" } else { "$ORIGIN/$($file -replace '\.html$', '' -replace '\\', '/')" }
+  if ($canon.Contains('\')) { throw "Backslash in the address of $file" }
   $robots = if ($noindex) { 'noindex, nofollow' } else { 'index, follow, max-image-preview:large' }
     $ogImage = "$ORIGIN/assets/og-image.png"
   $ogAlt = 'Grey Signal: tactical shooters and FPS games, good comms and bad decisions'
@@ -405,7 +406,7 @@ $(Hero 'Contact' (& $accent 'Open a' 'channel.') 'Business, collabs, or just say
           <button class="button" type="submit">Transmit <span class="arrow" aria-hidden="true">↗</span></button>
           <p class="form-msg" data-said role="status" hidden></p>
         </form>
-        <p class="panel-lede">Messages are kept on Grey's own server until you or Grey delete them, or for a year after the last one. To stop spam, a scrambled version of your IP address is kept with them. An AI at Cloudflare may help word a reply, but Grey reads and sends every one.</p>
+        <p class="panel-lede">Messages are kept on Grey's own server until you or Grey delete them, or for a year after the last one. To stop spam, a scrambled version of your IP address is kept with them. An AI at Cloudflare may answer a simple question about the site, and its answer says it was automatic. Grey answers everything else, sometimes with its help on the wording. If you write back after an automatic answer, it goes to Grey.</p>
       </div>
     </div></section>
 "@

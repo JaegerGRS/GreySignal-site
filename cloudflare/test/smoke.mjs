@@ -44,7 +44,7 @@ const api = http.createServer((req, res) => {
 });
 await new Promise((r) => api.listen(API, '127.0.0.1', r));
 
-const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1', NO_COLOR: '1' };
+const env = { ...process.env, TEMP: persist, TMP: persist, TMPDIR: persist, WRANGLER_SEND_METRICS: 'false', CI: '1', NO_COLOR: '1' };
 execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'grey-signal', '--local', '--persist-to', persist], { cwd: root, env, stdio: 'ignore' });
 
 let log = '';
