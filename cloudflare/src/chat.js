@@ -138,11 +138,11 @@ export class Chat extends DurableObject {
     if (r && !r.ok) return { status: r.reason === 'gone' ? 404 : 409, error: { gone: 'This conversation has been deleted.', blocked: 'You can’t send messages here.', full: 'This conversation is full. Please start a new one.' }[r.reason] || 'That didn’t send. Try again.' };
     return { ok: true, waiting: !r };
   }
-  // An email to the owner's mailbox address. The site that receives it has already read it into plain words.
-  async mail({ email, name, topic, text, mid, real }) {
+  // An email to one of the owner's addresses. The site that receives it has already read it into plain words.
+  async mail({ to, email, name, topic, text, mid, real }) {
     if (!this.#allow(email, 'mail', 20, HOUR) || !this.#allow('everyone', 'mail', 100, HOUR) || this.#full()) return { ok: false };
     const about = topic.replace(/^(\s*(re|fwd?|aw|sv)\s*:)+\s*/i, '').toLowerCase();
-    this.#add(await hash(`email|${email}|${about}`), { type: 'email', id: mid ? await hash(mid) : crypto.randomUUID(), email, name, topic, text, mid, ...(real === true && { real }), at: Date.now() }); return { ok: true };
+    this.#add(await hash(`email|${to}|${email}|${about}`), { type: 'email', to, id: mid ? await hash(mid) : crypto.randomUUID(), email, name, topic, text, mid, ...(real === true && { real }), at: Date.now() }); return { ok: true };
   }
   async read(key, ip) {
     const thread = await hash(key), now = Date.now(), seen = (this.reads.get(ip) || []).filter(t => now - t < 60_000);
