@@ -8,7 +8,10 @@ import { EMAIL_RE, clientIp, cleanText, html, json, now, oneLine, parseCookies, 
 import { run } from './db.js';
 import { currentSignal, refreshSignal } from './signal.js';
 
+import { Chat, handleChat, startChat } from './chat.js';
+
 export { RigHub } from './rig-hub.js';
+export { Chat };
 
 const TOPICS = ['Collab', 'Business', 'Feedback', 'Just saying hi'];
 
@@ -28,6 +31,8 @@ async function handleContact(request, env, ctx) {
   const topic = TOPICS.includes(f.topic) ? f.topic : 'Just saying hi';
   if (!name || !message) return json({ ok: false, error: 'Name and message are required.' }, 422);
   if (!EMAIL_RE.test(email)) return json({ ok: false, error: 'A valid email is required so Grey can reply.' }, 422);
+  // A contact page left open from before the private reply page existed
+  if (env.CHAT_KEY) { const r = await startChat(env, { name, email, topic, text: message }, ip); return r.ok ? json({ ok: true }) : json({ ok: false, error: r.error }, r.status); }
   if (!(await rateHit(env, 'contact', ip, 5, 3600))) return json({ ok: false, error: 'Too many messages. Try again later.' }, 429);
   await deliverWebMessage(env, { source: 'web', fromEmail: email, fromName: name, subject: `[${topic}] ${name}`, body: message, to: [env.FROM_ADDRESS], ip });
   ctx.waitUntil(processQueue(env));
@@ -141,6 +146,8 @@ async function route(request, env, ctx) {
     return secure(new Response(null, { status: 301, headers: { Location: `https://${www ? env.DOMAIN : url.host}${p}${url.search}` } }));
   }
 
+  // Messages: the contact form, the private reply page, and the link to the VPS that keeps them
+  if (p.startsWith('/api/chat/')) return handleChat(request, env);
   if (p === '/api/contact') return request.method === 'POST' ? handleContact(request, env, ctx) : text('POST only', 405, { Allow: 'POST' });
   if (p === '/api/click') return request.method === 'POST' ? handleClick(request, env, url) : text('POST only', 405, { Allow: 'POST' });
   if (p === '/api/signal') return json(await currentSignal(env), 200, { 'Cache-Control': 'public, max-age=20' });

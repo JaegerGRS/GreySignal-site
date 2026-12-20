@@ -30,8 +30,8 @@
   ],
 
   // Real-time PC stats relay (server-sent events)
-  "durable_objects": { "bindings": [{ "name": "RIG_HUB", "class_name": "RigHub" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RigHub"] }],
+  "durable_objects": { "bindings": [{ "name": "RIG_HUB", "class_name": "RigHub" }, { "name": "CHAT", "class_name": "Chat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RigHub"] }, { "tag": "v2", "new_sqlite_classes": ["Chat"] }],
 
   // Cloudflare Email Service: sending (verified destinations are free; any recipient needs Workers Paid)
   "send_email": [{ "name": "EMAIL" }],
@@ -43,6 +43,9 @@
   "triggers": { "crons": ["* * * * *", "*/5 * * * *"] },
 
   "vars": {
+    // The private apps on the VPS connect to /api/chat/link for messages. Their public key (not a secret). Empty = not set up.
+    "CHAT_HOST": "greysignal.uk",
+    "CHAT_KEY": "",
     "DOMAIN": "greysignal.uk",
     "SITE_URL": "https://greysignal.uk",
     "FROM_ADDRESS": "hello@greysignal.uk",

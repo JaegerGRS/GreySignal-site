@@ -338,3 +338,9 @@
   body > header { view-transition-name: site-header; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 }
+
+    /* Private messages page (messages.css) */
+    :root { --chat-line: var(--line); --chat-box: var(--panel); --chat-mine: var(--panel-light); --chat-text: var(--paper); --chat-soft: var(--muted); --chat-accent: var(--signal); --chat-bad: #ff9a92; }
+    .panel-lede { max-width: 62ch; margin: 0 0 22px; color: var(--muted); line-height: 1.6; } .panel-lede a { color: var(--paper); } .form + .panel-lede { margin: 22px 0 0; font-size: 14px; }
+    .form label.chat-tick { display: flex; color: var(--paper); font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; } .form .chat-tick input { width: 20px; height: 20px; min-height: 0; padding: 0; }
+    .form.chat-form { display: block; } .chat-form textarea { font-size: 16px; } .chat-form .button { cursor: pointer; }

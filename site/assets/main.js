@@ -153,24 +153,4 @@
   }
   document.addEventListener('click', trackOut, true);
   document.addEventListener('auxclick', trackOut, true);
-  // contact form -> /api/contact (lands in the admin inbox at /admin)
-  var form = $('#contactForm');
-  if (form) {
-    $('#formTime').value = Date.now();
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var msg = $('#formMsg'), btn = form.querySelector('button[type=submit]');
-      var d = new FormData(form);
-      if (!d.get('name') || !d.get('email') || !d.get('message')) { msg.textContent = 'Name, email and message are required.'; return; }
-      btn.disabled = true; msg.textContent = 'Transmitting...';
-      fetch('/api/contact', { method: 'POST', body: new URLSearchParams(d), credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j.ok) { form.reset(); $('#formTime').value = Date.now(); msg.textContent = 'Transmission received. Grey will reply by email.'; }
-          else msg.textContent = j.error || 'Something went wrong.';
-        })
-        .catch(function () { msg.textContent = 'Could not reach the inbox. Try again, or message on YouTube/Twitch.'; })
-        .then(function () { btn.disabled = false; });
-    });
-  }
 })();

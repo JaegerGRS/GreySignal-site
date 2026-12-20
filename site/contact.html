@@ -31,6 +31,7 @@
   <meta name="twitter:image:alt" content="Grey Signal: tactical shooters and FPS games, good comms and bad decisions">
   <link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/messages.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://greysignal.uk/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://greysignal.uk/contact"}]}</script>
 </head>
 <body data-page="contact">
@@ -79,16 +80,18 @@
       <div class="panel reveal">
         <div class="eyebrow">Send a transmission</div>
         <h2>Message Grey.</h2>
-        <form class="form" id="contactForm" novalidate>
-          <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
-          <label>Your email (so Grey can reply)<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <p class="panel-lede">You get a private page with your message on it. Grey's answer shows up there, and you can write back. Already sent one? <a href="/messages">Read your messages</a>.</p>
+        <form class="form" data-chat="/messages">
+          <label>Name<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label>
           <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <input type="hidden" name="t" id="formTime">
           <label>Topic<select name="topic"><option>Collab</option><option>Business</option><option>Feedback</option><option>Just saying hi</option></select></label>
-          <label>Message<textarea name="message" rows="5" maxlength="5000" required></textarea></label>
+          <label>Message<textarea name="message" rows="5" minlength="2" maxlength="4000" required></textarea></label>
+          <label>Email (optional)<input type="email" name="email" autocomplete="email" maxlength="254"></label>
+          <label class="chat-tick"><input type="checkbox" name="notify"> <span>Email me when there's a reply</span></label>
           <button class="button" type="submit">Transmit <span class="arrow" aria-hidden="true">↗</span></button>
-          <div class="form-msg" id="formMsg" role="status"></div>
+          <p class="form-msg" data-said role="status" hidden></p>
         </form>
+        <p class="panel-lede">Messages are kept on Grey's own server until you or Grey delete them, or for a year after the last one. To stop spam, a scrambled version of your IP address is kept with them. An AI at Cloudflare may help word a reply, but Grey reads and sends every one.</p>
       </div>
     </div></section>
   </main>
@@ -111,5 +114,6 @@
   </footer>
   <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
   <script src="/assets/main.js"></script>
+  <script src="/assets/messages.js"></script>
 </body>
 </html>

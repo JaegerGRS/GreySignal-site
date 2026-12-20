@@ -33,6 +33,9 @@ function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $
     }
     $crumb = '<script type="application/ld+json">' + ($bc | ConvertTo-Json -Depth 6 -Compress) + '</script>'
   }
+  $chat = $body.Contains('data-chat=') -or $body.Contains('id="chat"')
+  $chatCss = if ($chat) { "`n  <link rel=`"stylesheet`" href=`"/assets/messages.css`">" } else { '' }
+  $chatJs = if ($chat) { "`n  <script src=`"/assets/messages.js`"></script>" } else { '' }
   $links = ($NAV | ForEach-Object { "<a href=`"$($_[0])`" data-nav=`"$($_[1])`">$($_[2])</a>" }) -join "`n        "
   $html = @"
 <!doctype html>
@@ -67,7 +70,7 @@ function Page($file, $key, $title, $desc, $body, $extraScript = '', $noindex = $
   <meta name="twitter:image" content="$ogImage">
   <meta name="twitter:image:alt" content="$ogAlt">
   <link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css">$chatCss
   $crumb
 </head>
 <body data-page="$key">
@@ -113,7 +116,7 @@ $body
     <p class="mature-note">Content note: Grey Signal may feature fictional violence, warfare, blood, strong language and intense themes. Viewer discretion is advised.</p>
   </footer>
   <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
-  <script src="/assets/main.js"></script>$extraScript
+  <script src="/assets/main.js"></script>$chatJs$extraScript
 </body>
 </html>
 "@
@@ -391,20 +394,33 @@ $(Hero 'Contact' (& $accent 'Open a' 'channel.') 'Business, collabs, or just say
       <div class="panel reveal">
         <div class="eyebrow">Send a transmission</div>
         <h2>Message Grey.</h2>
-        <form class="form" id="contactForm" novalidate>
-          <label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
-          <label>Your email (so Grey can reply)<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <p class="panel-lede">You get a private page with your message on it. Grey's answer shows up there, and you can write back. Already sent one? <a href="/messages">Read your messages</a>.</p>
+        <form class="form" data-chat="/messages">
+          <label>Name<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label>
           <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <input type="hidden" name="t" id="formTime">
           <label>Topic<select name="topic"><option>Collab</option><option>Business</option><option>Feedback</option><option>Just saying hi</option></select></label>
-          <label>Message<textarea name="message" rows="5" maxlength="5000" required></textarea></label>
+          <label>Message<textarea name="message" rows="5" minlength="2" maxlength="4000" required></textarea></label>
+          <label>Email (optional)<input type="email" name="email" autocomplete="email" maxlength="254"></label>
+          <label class="chat-tick"><input type="checkbox" name="notify"> <span>Email me when there's a reply</span></label>
           <button class="button" type="submit">Transmit <span class="arrow" aria-hidden="true">↗</span></button>
-          <div class="form-msg" id="formMsg" role="status"></div>
+          <p class="form-msg" data-said role="status" hidden></p>
         </form>
+        <p class="panel-lede">Messages are kept on Grey's own server until you or Grey delete them, or for a year after the last one. To stop spam, a scrambled version of your IP address is kept with them. An AI at Cloudflare may help word a reply, but Grey reads and sends every one.</p>
       </div>
     </div></section>
 "@
 Page 'contact.html' 'contact' 'Contact — Grey Signal' 'Message Grey Signal about collabs, business or feedback, or find the tactical shooter channel on YouTube and Twitch.' $contact
+
+# ---------------- PRIVATE MESSAGES (noindex) ----------------
+$messages = @"
+$(Hero 'Contact' (& $accent 'Your' 'messages.') 'Replies from Grey show up here.')
+    <section class="section"><div class="wrap">
+      <div id="chat" class="form chat-form" data-owner="Grey" data-contact="/contact" data-button="button button-secondary" data-primary="button">
+        <noscript><p>This page needs JavaScript to open your messages.</p></noscript>
+      </div>
+    </div></section>
+"@
+Page 'messages.html' 'contact' 'Your messages — Grey Signal' 'Read replies to messages you sent to Grey Signal, and write back. Only people with the private link can open a conversation.' $messages '' $true
 
 # ---------------- GUIDES ----------------
 $gIndex = @"
