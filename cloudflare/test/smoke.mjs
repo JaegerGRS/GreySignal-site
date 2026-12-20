@@ -48,7 +48,8 @@ const env = { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1', NO_COLOR:
 execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'grey-signal', '--local', '--persist-to', persist], { cwd: root, env, stdio: 'ignore' });
 
 let log = '';
-const child = spawn(process.execPath, [wrangler, 'dev', '--port', String(PORT), '--local', '--persist-to', persist,
+const child = spawn(process.execPath, [wrangler, 'dev', '--port', String(PORT), '--local', '--persist-to', persist, '--var', 'CHAT_KEY:', // empty: this tests the older form and inbox, which still work without the VPS
+ 
   '--var', `ADMIN_PASSWORD:${PASS}`, '--var', `RIG_TOKEN:${RIG}`, '--var', 'FORWARD_TO:owner@gmail.test',
   '--var', 'MAIL_DRIVER:resend', '--var', 'RESEND_API_KEY:test-key', '--var', `RESEND_URL:http://127.0.0.1:${API}/emails`, '--var', `TWITCH_PREVIEW:http://127.0.0.1:${API}/preview/`],
 { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
