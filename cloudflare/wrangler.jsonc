@@ -45,7 +45,7 @@
   "vars": {
     // The private apps on the VPS connect to /api/chat/link for messages. Their public key (not a secret). Empty = not set up.
     "CHAT_HOST": "greysignal.uk",
-    "CHAT_KEY": "",
+    "CHAT_KEY": "8qX8OSr03vhk8n5-BZwkSa_YglAvDMBmQ5XTJc9oQ2w",
     "DOMAIN": "greysignal.uk",
     "SITE_URL": "https://greysignal.uk",
     "FROM_ADDRESS": "hello@greysignal.uk",
