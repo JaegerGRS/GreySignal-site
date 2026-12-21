@@ -56,16 +56,17 @@ export async function readForm(request, limit = 262144) {
   return Object.fromEntries(new URLSearchParams(text));
 }
 
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 
 // Returns a copy of the response with the site's security headers applied.
 export function secure(response, extra = {}) {
   const r = new Response(response.body, response);
   const h = r.headers;
   h.set('X-Content-Type-Options', 'nosniff');
-  h.set('X-Frame-Options', 'SAMEORIGIN');
+  h.set('X-Frame-Options', 'DENY');
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   h.set('Content-Security-Policy', CSP);
   h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   for (const [k, v] of Object.entries(extra)) h.set(k, v);
