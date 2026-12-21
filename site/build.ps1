@@ -109,6 +109,7 @@ $body
         <a href="/guides">Guides</a>
         <a href="/store">Store</a>
         <a href="/about">About</a>
+        <a href="/privacy">Privacy</a>
         <a href="https://jaethetech.com" target="_blank" rel="noopener">JaeTheTech, tech</a>
         <a href="https://jaegergrs.com" target="_blank" rel="noopener">Made by Jaeger Stratton, professional site</a>
       </div>
@@ -472,6 +473,26 @@ $(Hero 'Store' (& $accent 'Supply' 'drop.') 'Gear and merch from Grey Signal.')
 "@
 Page 'store.html' 'store' 'Store — Grey Signal' 'The Grey Signal store: gear and merch for tactical shooter fans.' $store '' ($PRODUCTS.Count -eq 0)
 
+# ---------------- PRIVACY ----------------
+# Only facts about what the site and its message app actually do. Change this when they change.
+$privacy = @"
+$(Hero 'Privacy' (& $accent 'What we' 'keep.') 'What this site keeps about you, why, and for how long. The short version: very little, and nothing for adverts.')
+    <section class="section"><div class="wrap"><article class="prose">
+      <h2>Who runs this site</h2>
+      <p>Grey Signal is run by Jaeger Stratton in the UK. For anything on this page, send a message on the <a href="/contact">contact page</a>.</p>
+      <h2>Reading the site</h2>
+      <p>There are no cookies, no adverts and no tracking scripts. The site counts page views and clicks on outside links so Grey can see what people read. Each visitor becomes a scrambled code that changes every month, so the counts can't be traced back to you, and IP addresses are not stored. Cloudflare hosts the site and, like any web host, sees your IP address so it can send you the pages and block attacks. Links to YouTube, Twitch and other sites take you to those sites, which have their own privacy rules.</p>
+      <h2>Sending a message</h2>
+      <p>If you send a message, Grey keeps what you wrote, the name you gave, your email address if you gave one, and a scrambled version of your IP address to stop spam. Messages are kept on Grey's own server until you or Grey delete them, or for a year after the last message, and are only used to answer you. An AI run by Cloudflare may answer a simple question, and its answer says it was automatic. Grey answers everything else, sometimes with the AI's help on the wording.</p>
+      <h2>Deleting your data</h2>
+      <p>To have your messages deleted, or to get a copy of what is held about you, say so in your conversation or send a new message on the <a href="/contact">contact page</a>.</p>
+      <h2>If you're unhappy</h2>
+      <p>Say so first so it can be looked into. You can also complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk</a>.</p>
+      <p>Last updated 21 December 2026.</p>
+    </article></div></section>
+"@
+Page 'privacy.html' 'privacy' 'Privacy — Grey Signal' 'What greysignal.uk keeps about you: no cookies and no ads, visit counts that cannot be traced to you, and the messages you send.' $privacy
+
 # ---------------- 404 ----------------
 $nf = @"
 $(Hero '404' (& $accent 'Signal' 'lost.') 'That page does not exist, or it was moved. Check the frequency and try again.')
@@ -490,7 +511,7 @@ $robots = "User-agent: *`nAllow: /`nDisallow: /admin`nDisallow: /api/$sitemapRef
 if ($ORIGIN) {
   $today = (Get-Date).ToString('yyyy-MM-dd')
   # ops (noindex) and the 404 page are deliberately left out of the sitemap.
-  $pages = @('', 'videos', 'guides') + @($GUIDES | ForEach-Object { "guides/$($_.slug)" }) + @('rig', 'about', 'contact') + @(if ($PRODUCTS.Count) { 'store' })
+  $pages = @('', 'videos', 'guides') + @($GUIDES | ForEach-Object { "guides/$($_.slug)" }) + @('rig', 'about', 'contact', 'privacy') + @(if ($PRODUCTS.Count) { 'store' })
   $urls = $pages | ForEach-Object { "  <url><loc>$ORIGIN/$_</loc><lastmod>$today</lastmod></url>" }
   [IO.File]::WriteAllText("$OUT\sitemap.xml", "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<urlset xmlns=`"http://www.sitemaps.org/schemas/sitemap/0.9`">`n$($urls -join "`n")`n</urlset>`n", $utf8)
 } elseif (Test-Path "$OUT\sitemap.xml") {
